@@ -66,7 +66,7 @@ function form(to=''){
  +'<div class="pair">'+field('to',t('လက်ခံသူအမည်','To'),'<input id="to" maxlength="36" autocomplete="off"'+optional+'>')+field('from',t('သင့်အမည်','From'),'<input id="from" maxlength="36" autocomplete="off"'+optional+'>')+'</div>'
  +field('message',t('ဆုတောင်းစာ','Your wish'),'<textarea maxlength="200" id="message" aria-required="true" placeholder="'+t('ဆုတောင်းစာလေး ရေးပါ…','Write your wish…')+'"></textarea><span id="count" aria-hidden="true">0/200</span>')
  // Every wish is shared in the sky, and the finished popup gives a link to send it to someone.
- +'<small id="privacy">'+t('စာကို လူတိုင်းဖတ်နိုင်ပါတယ်။ ကိုယ်ရေးအချက်အလက် မထည့်ပါနဲ့။','Anyone can read the message. Leave out personal details.')+'</small>'
+ +'<small id="privacy">'+t('စာနဲ့ အမည်တွေကို လူတိုင်းမြင်နိုင်ပါတယ်။ ကိုယ်ရေးအချက်အလက် မထည့်ပါနဲ့။','Anyone can see the message and the names. Leave out personal details.')+'</small>'
  +'<p id="hint" role="alert"></p><button class="gold">'+icon('lamp')+t('မီးပုံးထွန်းမယ်','Light my lantern')+'</button></form>')
  $('to').value=to
  $('write').oninput=()=>{$('count').textContent=$('message').value.length+'/200';$('hint').textContent='';for(const id of ['to','message'])$(id).removeAttribute('aria-invalid')}
@@ -91,7 +91,7 @@ function ignite(){
 async function release(){
  if(stage!=='light')return;setStage('wait');$('go').disabled=true;$('close').style.display='none'
  try{
- const r=await fetch('/api/sky',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:requestId,color,later,wish:data.msg}),signal:AbortSignal.timeout(9000)})
+ const r=await fetch('/api/sky',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:requestId,color,later,wish:data.msg,to:data.to||undefined,from:data.from||undefined}),signal:AbortSignal.timeout(9000)})
  if(!r.ok)throw Error()
  const v=await r.json();later=v.at>now()
  }catch{setStage('light');$('close').style.display='';$('tip').textContent=t('လိုင်းမကောင်းပါ။ ပြန်ကြိုးစားပါ။','Connection failed. Try again.');$('go').disabled=false;return}
@@ -144,6 +144,8 @@ function sky(keep=false){
 
  paintSky();updateSky();refresh()
 }
+// Who a wish in the sky is signed by: the writer's name when they gave one.
+function signer(w){return w.brand?'The Day':w.from||t('အမည်မဖော်လိုသူ','Anonymous')}
 function capacity(){return innerWidth<760?6:8}
 function paintSky(){
  const field=$('field'),size=capacity()
@@ -162,7 +164,7 @@ function paintSky(){
  b.style.setProperty('--k',k);b.style.setProperty('--per',per)
  b.innerHTML='<i></i><span><strong dir="auto"></strong><small></small></span>'
  b.querySelector('strong').textContent=w.wish
- b.querySelector('small').textContent=w.brand?'The Day':t('အမည်မဖော်လိုသူ','Anonymous')
+ b.querySelector('small').textContent=signer(w)
  b.onclick=()=>readWish(i);field.append(b)
  }
  $('more').textContent=visible.length>size?t('နောက်ထပ် →','More →'):t('တစ်ခုချင်း ဖတ်မယ်','Read all')
@@ -180,8 +182,8 @@ function readWish(i){
  panel('<div class="mini" style="--tint:'+colors[w.color]+'"><i></i></div><div class="wish"><p id="letter" dir="auto"></p><small id="author"></small></div>'
  +'<div class="acts"><button class="gold" id="next">'+t('နောက်တစ်ခု','Next wish')+' →</button><button id="prev">← '+t('အရင်တစ်ခု','Previous')+'</button><button id="returnSky">'+t('မီးပုံးတွေ ပြန်ကြည့်မယ်','Back to lanterns')+'</button></div>'
  +(w.brand?'':'<button id="report">'+t('မသင့်တော်သောစာကို တိုင်ကြားမယ်','Report and hide')+'</button>'),'result read')
- $('letter').textContent=w.wish
- $('author').textContent='— '+(w.brand?'The Day':t('အမည်မဖော်လိုသူ','Anonymous'))
+ $('letter').textContent=(w.to?w.to+' ♡\n':'')+w.wish
+ $('author').textContent='— '+signer(w)
  $('prev').onclick=()=>readWish((i+visible.length-1)%visible.length)
  $('next').onclick=()=>readWish((i+1)%visible.length)
  $('close').onclick=$('returnSky').onclick=()=>{page=Math.floor(i/capacity());sky(true)}

@@ -82,6 +82,7 @@ main[data-stage=form] .close:hover,main[data-stage=form] .close:focus-visible,.r
 #field{display:block;position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(#0000,#000 12%,#000 88%,#0000);mask-image:linear-gradient(#0000,#000 12%,#000 88%,#0000)}
 #field .floating{position:absolute;top:0;margin:0;padding:0 12px;animation:ascend var(--speed) linear var(--delay) infinite,sway 6s ease-in-out var(--sway) infinite alternate}
 #field .floating:hover,#field .floating:focus-visible{animation-play-state:paused}
+#field .floating small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes ascend{from{translate:0 var(--rise)}to{translate:0 -100%}}
 @keyframes sway{from{transform:translateX(-8px) rotate(-1.5deg)}to{transform:translateX(8px) rotate(1.5deg)}}
 @media(prefers-reduced-motion:reduce){#field{-webkit-mask-image:none;mask-image:none}#field .floating{animation:none;top:calc((var(--k) + .15)*100%/var(--per))}}

@@ -6,7 +6,7 @@ const midnight = Date.parse("2027-01-01T00:00:00+06:30");
 
 type Row = Record<string, unknown>;
 type Sky = { at: number; total: number; events: Row[]; wishes: Row[] };
-type Body = { id?: unknown; color?: unknown; later?: unknown; wish?: unknown; report?: unknown };
+type Body = { id?: unknown; color?: unknown; later?: unknown; wish?: unknown; to?: unknown; from?: unknown; report?: unknown };
 
 let cache: Sky | undefined;
 let ready: Promise<unknown> | undefined;
@@ -21,6 +21,9 @@ async function db() {
     .transaction([
       sql`create table if not exists lights (seq bigserial, id text primary key, at bigint not null, color integer not null, wish text, hidden integer not null default 0)`,
       sql`create index if not exists time_idx on lights (at)`,
+      // Names shown with a wish in the sky; added after launch, so older rows have none.
+      sql`alter table lights add column if not exists recipient text`,
+      sql`alter table lights add column if not exists sender text`,
     ])
     .catch((error: unknown) => {
       ready = undefined;
@@ -37,7 +40,7 @@ export async function GET() {
     const results: Row[][] = await sql.transaction([
       sql`select count(*)::int as total from lights where at <= ${now}`,
       sql`select id, color, at from lights where at <= ${now} and at > ${now - 15000} order by at desc limit 80`,
-      sql`select id, color, wish from lights where at <= ${now} and wish is not null and hidden = 0 order by at desc, seq desc limit 100`,
+      sql`select id, color, wish, recipient as "to", sender as "from" from lights where at <= ${now} and wish is not null and hidden = 0 order by at desc, seq desc limit 100`,
     ]);
     const [count, rows, shared] = results;
     cache = {
@@ -53,10 +56,17 @@ export async function GET() {
 
 const bad = () => new Response(null, { status: 400 });
 
+// Optional display name: at most 36 characters, stored trimmed. null means none, undefined means invalid.
+function name(value: unknown): string | null | undefined {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "string" || value.length > 36) return undefined;
+  return value.trim() || null;
+}
+
 export async function POST(req: Request) {
   if (req.headers.get("content-type") !== "application/json" || Number(req.headers.get("content-length")) > 2400) return bad();
   const body: Body = (await req.json().catch(() => null)) ?? {};
-  const { id, color, later, wish, report } = body;
+  const { id, color, later, wish, to, from, report } = body;
   if (typeof id !== "string" || !/^[a-f0-9-]{36}$/.test(id)) return bad();
   if (report === true) {
     const sql = await db();
@@ -66,9 +76,12 @@ export async function POST(req: Request) {
   }
   if (typeof color !== "number" || !Number.isInteger(color) || color < 0 || color > 4 || typeof later !== "boolean") return bad();
   if (wish !== undefined && (typeof wish !== "string" || !wish.trim() || wish.length > 200)) return bad();
+  const recipient = name(to);
+  const sender = name(from);
+  if (recipient === undefined || sender === undefined) return bad();
   const at = later ? Math.max(midnight, Date.now()) : Date.now();
   const sql = await db();
-  await sql`insert into lights (id, color, at, wish) values (${id}, ${color}, ${at}, ${wish?.trim() ?? null}) on conflict (id) do nothing`;
+  await sql`insert into lights (id, color, at, wish, recipient, sender) values (${id}, ${color}, ${at}, ${wish?.trim() ?? null}, ${recipient}, ${sender}) on conflict (id) do nothing`;
   cache = undefined;
   return Response.json({ at });
 }
