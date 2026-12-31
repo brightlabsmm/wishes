@@ -127,7 +127,6 @@ function init(){
  center.innerHTML='<div id="touch"><p id="tip">'+'သင့်အတွက် ဆုတောင်းမီးပုံးလေး ရောက်နေပါတယ်'+'</p><button class="gold" id="open">'+'ဖွင့်ကြည့်မယ်'+'</button></div>';$('open').onclick=done
  }catch{home()}
 }
-init();addEventListener('hashchange',init);addEventListener('popstate',init)
 
 function collection(){
  const greetings=[
@@ -223,3 +222,5 @@ function readWish(i){
  $('close').onclick=$('returnSky').onclick=()=>{first=i;sky(true)}
 }
 addEventListener('resize',()=>{if(stage==='sky')sky(true)})
+// Started last: a direct visit to /wishes draws the sky at once, which needs everything above.
+init();addEventListener('hashchange',init);addEventListener('popstate',init)
