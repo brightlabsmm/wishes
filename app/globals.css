@@ -114,3 +114,6 @@ main[data-stage=form] .close:hover,main[data-stage=form] .close:focus-visible,.r
 ::-webkit-scrollbar{display:none}
 /* The wish sky is scrolled by hand (see moveSky in show.js), so the browser must not take the drag */
 #field{touch-action:none}
+/* The wish sky fills the screen above the header, so the header is lifted over it there or the sound button cannot be tapped. */
+main[data-stage=sky] header{z-index:4;pointer-events:none}
+main[data-stage=sky] header button{pointer-events:auto}
