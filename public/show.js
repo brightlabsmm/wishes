@@ -56,21 +56,18 @@ async function refresh(){
 async function poll(){if(!document.hidden)await refresh();setTimeout(poll,3500+Math.random()*1000)}poll()
 function panel(html,kind=''){center.innerHTML='<section class="panel '+kind+'"><button class="close" aria-label="Close" id="close">×</button>'+html+'</section>';$('close').onclick=home}
 function form(g,to=''){
- gift=g;publish=!g;later=false;color=0;setStage('form')
+ // Each lantern gets one of the five colours at random.
+ gift=g;publish=!g;later=false;color=Math.floor(Math.random()*colors.length);setStage('form')
  // The recipient is required for a gift link and optional for your own wish.
  const optional=' placeholder="'+t('မဖြည့်လည်းရပါတယ်','Optional')+'"'
  const field=(id,label,control)=>'<div class="field"><label for="'+id+'">'+label+'</label>'+control+'</div>'
- const group=(id,label,body)=>'<div class="field" role="group" aria-labelledby="'+id+'"><span class="label" id="'+id+'">'+label+'</span>'+body+'</div>'
  panel('<h2>'+t(g?'ချစ်ရသူအတွက် ဆုတောင်း':'နှစ်သစ်ဆုတောင်း',g?'Send a wish':'Make a wish')+'</h2><form id="write" novalidate>'
  +'<div class="pair">'+field('to',t('လက်ခံသူအမည်','To'),'<input id="to" maxlength="36" autocomplete="off"'+(g?' aria-required="true"':optional)+'>')+field('from',t('သင့်အမည်','From'),'<input id="from" maxlength="36" autocomplete="off"'+optional+'>')+'</div>'
  +field('message',t('ဆုတောင်းစာ','Your wish'),'<textarea maxlength="200" id="message" aria-required="true" placeholder="'+t('ဆုတောင်းစာလေး ရေးပါ…','Write your wish…')+'"></textarea><span id="count" aria-hidden="true">0/200</span>')
- +group('colorsLabel',t('မီးပုံးအရောင်','Lantern colour'),'<div id="colors">'+colors.map((c,i)=>'<button type="button" aria-label="'+['Gold','Ruby','Ivory','Blue','Rose'][i]+'" aria-pressed="'+!i+'" style="background:'+c+'" class="swatch '+(i?'':'active')+'"></button>').join('')+'</div>')
  // Your own wish is always shared in the sky; a gift wish stays behind its link.
  +'<small id="privacy">'+(g?t('လင့်ခ်ရသူတိုင်း စာဖတ်နိုင်ပါတယ်။','Anyone with the link can read your wish.'):t('စာကို လူတိုင်းဖတ်နိုင်ပါတယ်။ ကိုယ်ရေးအချက်အလက် မထည့်ပါနဲ့။','Anyone can read the message. Leave out personal details.'))+'</small>'
  +'<p id="hint" role="alert"></p><button class="gold">'+icon('lamp')+t('မီးပုံးထွန်းမယ်','Light my lantern')+'</button></form>')
  $('to').value=to
- const press=(b,on)=>{b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)}
- Array.from($('colors').children).forEach((b,i)=>b.onclick=()=>{press($('colors').children[color],false);color=i;press(b,true)})
  $('write').oninput=()=>{$('count').textContent=$('message').value.length+'/200';$('hint').textContent='';for(const id of ['to','message'])$(id).removeAttribute('aria-invalid')}
  $('write').onsubmit=e=>{e.preventDefault();const msg=$('message').value.trim(),dest=$('to').value.trim(),missing=g&&!dest?'to':msg?'':'message'
  if(missing){
