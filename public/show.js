@@ -102,23 +102,15 @@ function done(){
  world.reset();setStage('done')
  // One gold action per view: reply to a received wish, otherwise share the link to your own.
  const lead=arrival?'<button class="gold" id="reply">'+t('ဆုတောင်းပြန်ပို့မယ်','Send a wish back')+'</button>':'<button class="gold" id="share">'+t('လင့်ခ် မျှဝေမယ်','Share wish link')+'</button><button id="copy">'+t('လင့်ခ် ကူးမယ်','Copy link')+'</button>'
- panel('<h2>'+t(arrival?'သင့်အတွက် ဆုတောင်း':later?'သန်းခေါင်မှာ လွှတ်တင်ပါမယ်':'ဆုတောင်းလေး ပြည့်ဝပါစေ',arrival?'A wish for you':later?'Scheduled for midnight':'May your wish come true')+'</h2><div class="wish"><p id="words" dir="auto"></p><small id="by"></small></div><div class="acts">'+lead+'<button id="together">'+t('အားလုံးရဲ့ ဆုတောင်းတွေ ဖတ်မယ်','Explore the wish sky')+'</button><button id="save">'+t('ကတ်သိမ်းမယ်','Download card')+'</button><button id="back">'+t('ကောင်းကင်ဆီ ပြန်သွားမယ်','Back to the sky')+'</button></div>','result')
+ panel('<h2>'+t(arrival?'သင့်အတွက် ဆုတောင်း':later?'သန်းခေါင်မှာ လွှတ်တင်ပါမယ်':'ဆုတောင်းလေး ပြည့်ဝပါစေ',arrival?'A wish for you':later?'Scheduled for midnight':'May your wish come true')+'</h2><div class="wish"><p id="words" dir="auto"></p><small id="by"></small></div><div class="acts">'+lead+'<button id="together">'+t('အားလုံးရဲ့ ဆုတောင်းတွေ ဖတ်မယ်','Explore the wish sky')+'</button><button id="back">'+t('ကောင်းကင်ဆီ ပြန်သွားမယ်','Back to the sky')+'</button></div>','result')
  $('words').textContent=(data.to?data.to+' ♡\n':'')+data.msg;$('by').textContent=data.from?'— '+data.from:''
  $('together').onclick=()=>{history.replaceState(null,'',location.pathname);arrival=false;sky()}
- $('back').onclick=home;$('save').onclick=card
+ $('back').onclick=home
  if(arrival)$('reply').onclick=()=>{arrival=false;history.replaceState(null,'',location.pathname);form(data.from)}
  else{
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link());$('copy').textContent=t('ကူးပြီးပါပြီ','Copied!')}catch{prompt('Wish link',link())}}
  $('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'The Day 2027',url:link()});else $('copy').click()}catch(e){if(e.name!=='AbortError')$('copy').click()}}
  }
-}
-async function card(){
- const c=document.createElement('canvas'),g=c.getContext('2d'),im=new Image();im.src='/'+place+'.webp';await im.decode();await document.fonts.ready
- c.width=1080;c.height=1350;g.drawImage(im,0,0,1080,1350);g.fillStyle='#030a2080';g.fillRect(0,0,1080,1350);g.textAlign='center';g.fillStyle='#ffe498';g.font='80px Royal';g.fillText('2027',540,210);g.font='34px Royal';g.fillText('The Day',540,1240)
- let lines=[],line='';g.font='38px Arial,Burma';g.fillStyle='#fff5d7'
- for(const {segment:s} of new Intl.Segmenter('my').segment($('words').textContent.replace(/\n+/g,'\n')+'\n'+$('by').textContent)){if(s==='\n'||g.measureText(line+s).width>820){lines.push(line);line=''}if(s!=='\n')line+=s}lines.push(line)
- const step=Math.min(72,810/lines.length);g.font=Math.min(38,step*.54)+'px Arial,Burma';lines.forEach((l,i)=>g.fillText(l,540,690+(i-(lines.length-1)/2)*step,860))
- const a=document.createElement('a');a.download='The-Day-2027.png';a.href=c.toDataURL();a.click()
 }
 function init(){
  try{
