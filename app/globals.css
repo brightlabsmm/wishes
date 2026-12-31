@@ -40,7 +40,7 @@ main[data-stage=form] .close:hover,main[data-stage=form] .close:focus-visible,.r
 #write{display:flex;flex-direction:column;gap:16px;margin:0}
 #write .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #write .field{display:flex;flex-direction:column;gap:8px;min-width:0}
-#write label,#write .label,#write b{font:500 14px/20px Arial,Burma;color:#fff4d9}
+#write label,#write .label{font:500 14px/20px Arial,Burma;color:#fff4d9}
 #write input:not([type=checkbox]),#write textarea{display:block;width:100%;margin:0;padding:8px 12px;font:16px/28px Arial,Burma;color:#fff;background:#ffffff0a;border:1px solid #ffffff66;border-radius:12px;transition:border-color .3s cubic-bezier(.22,1,.36,1),background-color .3s cubic-bezier(.22,1,.36,1),box-shadow .3s cubic-bezier(.22,1,.36,1)}
 #write textarea{height:112px;min-height:80px;max-height:240px;resize:vertical}
 #write input:not([type=checkbox]):hover,#write textarea:hover{border-color:#ffffff99}
@@ -51,21 +51,12 @@ main[data-stage=form] .close:hover,main[data-stage=form] .close:focus-visible,.r
 #colors{display:flex;gap:12px}
 #write button{margin:0;box-shadow:none;transition:background-color .3s cubic-bezier(.22,1,.36,1),border-color .3s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)}
 #write button:hover,#write button:focus-visible{box-shadow:none;transform:none}
-#write button:focus-visible,#write .share input:focus-visible,main[data-stage=form] .close:focus-visible,.result button:focus-visible{outline:2px solid #ffd88a;outline-offset:2px}
+#write button:focus-visible,main[data-stage=form] .close:focus-visible,.result button:focus-visible{outline:2px solid #ffd88a;outline-offset:2px}
 #write button:active{transform:scale(.98)}
 #write .swatch{position:relative;width:44px;min-height:44px;padding:0;border:1px solid #ffffff66;border-radius:9999px}
 #write .swatch:hover{transform:scale(1.08)}
 #write .swatch.active{outline:2px solid #fff;outline-offset:2px}
 #write .swatch.active:after{content:'';position:absolute;left:50%;top:50%;width:6px;height:12px;border:solid #2a1505;border-width:0 2px 2px 0;transform:translate(-50%,-60%) rotate(45deg)}
-#write .options{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid #ffffff66;border-radius:12px;background:#ffffff0a}
-#write .options button{min-height:44px;padding:8px 12px;border:1px solid #0000;border-radius:8px;background:none;color:#fff4d9;font:500 14px/20px Arial,Burma}
-#write .options button:hover{background:#ffffff14}
-#write .options button.active{background:#f6c463;color:#361e09}
-#write .share{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid #ffffff66;border-radius:12px;cursor:pointer;transition:border-color .3s cubic-bezier(.22,1,.36,1),background-color .3s cubic-bezier(.22,1,.36,1)}
-#write .share:hover{border-color:#ffffff99;background:#ffffff0a}
-#write .share:has(:checked){border-color:#ffd88a;background:#ffd88a14}
-#write .share input{flex:none;width:20px;height:20px;margin:0;accent-color:#f6c463}
-#write .share span{display:flex;flex-direction:column;gap:4px;min-width:0}
 #write small{font:14px/24px Arial,Burma;color:#b9c0d2}
 #hint{margin:0;font:14px/24px Arial,Burma;color:#ffb4a8;white-space:normal}#hint:empty{display:none}
 #write .gold{width:100%;min-height:48px;margin-top:8px;padding:8px 12px;border:1px solid #ffe3a6;border-radius:12px;background:#f6c463;color:#361e09;font:500 16px/24px Arial,Burma}
