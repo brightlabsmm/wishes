@@ -20,7 +20,7 @@ Open http://localhost:5173/ and use two tabs to try anonymous wish sharing. For 
 
 - public/show.js handles the bilingual interface, shared wish sky and gift links.
 - public/world.js handles rendering, particles and the canvas fallback.
-- app/globals.css contains the styling. public/0.webp through 2.webp are the three landscapes.
+- app/globals.css contains the styling. public/2.webp is the Shwedagon landscape.
 - lantern.py generates public/lantern.json in Blender. The mesh is included. To regenerate it run `blender -b -P lantern.py` from this directory.
 - app/api/sky/route.ts implements the shared feed. Keep its Myanmar midnight timestamp synchronized with public/show.js.
 

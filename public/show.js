@@ -2,9 +2,11 @@ import {scene} from './world.js'
 const $=id=>document.getElementById(id), app=$('app'),mid=Date.parse('2027-01-01T00:00:00+06:30')
 const paths={lamp:'M5 4Q12 1 19 4L17 17Q12 19 7 17Z M5 5Q12 8 19 5M7 15Q12 13 17 15M10 6L11 14M14 6L13 14M12 18V23M9 18V21M15 18V21',mail:'M2 5H22V19H2ZM2 6L12 13L22 6',globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2',mute:'M3 9H7L12 5V19L7 15H3ZM16 9L22 15M22 9L16 15',sound:'M3 9H7L12 5V19L7 15H3ZM16 9Q19 12 16 15M19 6Q25 12 19 18',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6V12L16 14'}
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.55"><path d="'+paths[k]+'"/></svg>'
-app.innerHTML='<div id="land"></div><div id="veil"></div><canvas id="fx"></canvas><header><div class="brand">'+icon('lamp')+'The Day</div><div class="row"><button id="language"></button><button id="audio" class="round" aria-label="Sound">'+icon('mute')+'</button></div></header><div id="center"></div><nav></nav><footer></footer><div id="finale"></div>'
-let en=false,place=0,gift=false,data={},color=0,later=false,offset=0,count=null,ctx,enabled=false,seen=new Set(),requestId,arrival=false,stage='home'
-const now=()=>Date.now()+offset,t=(my,english)=>en?english:my,center=$('center'),nav=document.querySelector('nav'),foot=document.querySelector('footer')
+app.innerHTML='<div id="land"></div><div id="veil"></div><canvas id="fx"></canvas><header><div class="brand">'+icon('lamp')+'The Day</div><div class="row"><button id="language"></button><button id="audio" class="round" aria-label="Sound">'+icon('mute')+'</button></div></header><div id="center"></div><footer></footer><div id="finale"></div>'
+// Shwedagon (2.webp) is the only location.
+const place=2
+let en=false,gift=false,data={},color=0,later=false,offset=0,count=null,ctx,enabled=false,seen=new Set(),requestId,arrival=false,stage='home'
+const now=()=>Date.now()+offset,t=(my,english)=>en?english:my,center=$('center'),foot=document.querySelector('footer')
 function boom(){
  if(!enabled)return
  const b=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),a=b.getChannelData(0)
@@ -16,11 +18,7 @@ $('audio').onclick=()=>{ctx??=new AudioContext();ctx.resume();enabled=!enabled;$
 const colors=['#ff922d','#fa4440','#ffecd0','#519afa','#ff88b1']
 const world=scene($('fx'),now,mid,colors,boom)
 function setStage(s){stage=app.dataset.stage=s;$('language').hidden=s!=='home';$('language').style.display=s==='home'?'flex':'none'}
-function locationView(){
- $('land').style.backgroundImage='url(/'+place+'.webp)'
- nav.innerHTML=[t('ပုဂံ','Bagan'),t('အင်းလေး','Inle Lake'),t('ရွှေတိဂုံ','Shwedagon')].map((n,i)=>'<button class="'+(place===i?'chosen':'')+'" style="background-image:linear-gradient(transparent,#020717cc),url(/'+i+'.webp)">'+n+'</button>').join('')
- Array.from(nav.children).forEach((b,i)=>b.onclick=()=>{place=i;locationView()})
-}
+function locationView(){$('land').style.backgroundImage='url(/'+place+'.webp)'}
 let shared=[],publish=false,page=0,visible=[],pending=[]
 function home(){
  history.replaceState(null,'',location.pathname)
@@ -59,16 +57,27 @@ async function poll(){if(!document.hidden)await refresh();setTimeout(poll,3500+M
 function panel(html){center.innerHTML='<section class="panel"><button class="close" aria-label="Close" id="close">×</button>'+html+'</section>';$('close').onclick=home}
 function form(g,to=''){
  publish=false;gift=g;later=false;color=0;setStage('form')
- panel('<h2>'+t(g?'ချစ်ရသူအတွက် ဆုတောင်း':'နှစ်သစ်ဆုတောင်း',g?'Send a wish':'Make a wish')+'</h2><form id="write">'+(g?'<input id="to" required maxlength="36" placeholder="'+t('လက်ခံသူအမည်','To')+'">':'')+'<input id="from" maxlength="36" placeholder="'+t('သင့်အမည် (မဖြည့်လည်းရပါတယ်)','Your name (optional)')+'"><textarea required maxlength="200" id="message" placeholder="'+t('ဆုတောင်းစာလေး ရေးပါ…','Write your wish…')+'"></textarea><div id="colors" class="row">'+colors.map((c,i)=>'<button type="button" aria-label="'+['Gold','Ruby','Ivory','Blue','Rose'][i]+'" style="background:'+c+'" class="swatch '+(i?'':'active')+'"></button>').join('')+'</div>'+(now()<mid?'<div class="row options"><button type="button" class="active" id="now">'+t('အခုလွှတ်မယ်','Now')+'</button><button type="button" id="mid">'+t('မြန်မာညသန်းခေါင်','Myanmar midnight')+'</button></div>':'')+'<small>'+t(g?'လင့်ခ်ရသူတိုင်း စာဖတ်နိုင်ပါတယ်။':'ဆုတောင်းစာကို သင်ပဲ မြင်ရမှာပါ။',g?'Anyone with the link can read your wish.':'Only you can see your message.')+'</small><button class="gold">'+icon('lamp')+t('မီးပုံးထွန်းမယ်','Light my lantern')+'</button></form>')
- if(!g){
- const help=$('write').querySelector('small')
- help.insertAdjacentHTML('beforebegin','<label class="opt"><input type="checkbox" id="publish">'+t('အများမြင်အောင် မျှဝေမယ်','Share anonymously in the sky')+'</label>')
- $('publish').onchange=e=>{publish=e.target.checked;help.textContent=publish?t('စာကို လူတိုင်းဖတ်နိုင်ပါတယ်။ ကိုယ်ရေးအချက်အလက် မထည့်ပါနဲ့။','Anyone can read the message. Leave out personal details.'):t('ဆုတောင်းစာကို သင်ပဲ မြင်ရမှာပါ။','Only you can see your message.')}
- }
- if(g)$('to').value=to
- Array.from($('colors').children).forEach((b,i)=>b.onclick=()=>{$('colors').children[color].classList.remove('active');color=i;b.classList.add('active')})
- if($('mid'))for(const k of ['mid','now'])$(k).onclick=()=>{later=k==='mid';$('mid').classList.toggle('active',later);$('now').classList.toggle('active',!later)}
- $('write').onsubmit=e=>{e.preventDefault();const msg=$('message').value.trim(),dest=$('to')?.value.trim()||'';if(!msg||g&&!dest)return
+ // The recipient is required for a gift link and optional for your own wish.
+ const optional=' placeholder="'+t('မဖြည့်လည်းရပါတယ်','Optional')+'"'
+ const field=(id,label,control)=>'<div class="field"><label for="'+id+'">'+label+'</label>'+control+'</div>'
+ const group=(id,label,body)=>'<div class="field" role="group" aria-labelledby="'+id+'"><span class="label" id="'+id+'">'+label+'</span>'+body+'</div>'
+ panel('<h2>'+t(g?'ချစ်ရသူအတွက် ဆုတောင်း':'နှစ်သစ်ဆုတောင်း',g?'Send a wish':'Make a wish')+'</h2><form id="write" novalidate>'
+ +'<div class="pair">'+field('to',t('လက်ခံသူအမည်','To'),'<input id="to" maxlength="36" autocomplete="off"'+(g?' aria-required="true"':optional)+'>')+field('from',t('သင့်အမည်','From'),'<input id="from" maxlength="36" autocomplete="off"'+optional+'>')+'</div>'
+ +field('message',t('ဆုတောင်းစာ','Your wish'),'<textarea maxlength="200" id="message" aria-required="true" placeholder="'+t('ဆုတောင်းစာလေး ရေးပါ…','Write your wish…')+'"></textarea><span id="count" aria-hidden="true">0/200</span>')
+ +group('colorsLabel',t('မီးပုံးအရောင်','Lantern colour'),'<div id="colors">'+colors.map((c,i)=>'<button type="button" aria-label="'+['Gold','Ruby','Ivory','Blue','Rose'][i]+'" aria-pressed="'+!i+'" style="background:'+c+'" class="swatch '+(i?'':'active')+'"></button>').join('')+'</div>')
+ +(now()<mid?group('whenLabel',t('လွှတ်မယ့်အချိန်','When to release'),'<div class="options"><button type="button" class="active" aria-pressed="true" id="now">'+t('အခုလွှတ်မယ်','Now')+'</button><button type="button" aria-pressed="false" id="mid">'+t('မြန်မာညသန်းခေါင်','Myanmar midnight')+'</button></div>'):'')
+ +(g?'<small id="privacy">'+t('လင့်ခ်ရသူတိုင်း စာဖတ်နိုင်ပါတယ်။','Anyone with the link can read your wish.')+'</small>':'<label class="share"><input type="checkbox" id="publish"><span><b>'+t('အများမြင်အောင် မျှဝေမယ်','Share anonymously in the sky')+'</b><small id="privacy">'+t('ဆုတောင်းစာကို သင်ပဲ မြင်ရမှာပါ။','Only you can see your message.')+'</small></span></label>')
+ +'<p id="hint" role="alert"></p><button class="gold">'+icon('lamp')+t('မီးပုံးထွန်းမယ်','Light my lantern')+'</button></form>')
+ if(!g)$('publish').onchange=e=>{publish=e.target.checked;$('privacy').textContent=publish?t('စာကို လူတိုင်းဖတ်နိုင်ပါတယ်။ ကိုယ်ရေးအချက်အလက် မထည့်ပါနဲ့။','Anyone can read the message. Leave out personal details.'):t('ဆုတောင်းစာကို သင်ပဲ မြင်ရမှာပါ။','Only you can see your message.')}
+ $('to').value=to
+ const press=(b,on)=>{b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)}
+ Array.from($('colors').children).forEach((b,i)=>b.onclick=()=>{press($('colors').children[color],false);color=i;press(b,true)})
+ if($('mid'))for(const k of ['mid','now'])$(k).onclick=()=>{later=k==='mid';press($('mid'),later);press($('now'),!later)}
+ $('write').oninput=()=>{$('count').textContent=$('message').value.length+'/200';$('hint').textContent='';for(const id of ['to','message'])$(id).removeAttribute('aria-invalid')}
+ $('write').onsubmit=e=>{e.preventDefault();const msg=$('message').value.trim(),dest=$('to').value.trim(),missing=g&&!dest?'to':msg?'':'message'
+ if(missing){
+ $('hint').textContent=missing==='to'?t('လက်ခံသူအမည် ထည့်ပေးပါ။','Add the name of the person this wish is for.'):t('ဆုတောင်းစာလေး ရေးပေးပါ။','Write a wish before you light the lantern.')
+ $(missing).setAttribute('aria-invalid','true');$(missing).focus();return}
  data={msg,to:dest,from:$('from').value.trim(),color,place,en};requestId=crypto.randomUUID();ignite()}
 }
 function ignite(){
@@ -119,7 +128,7 @@ function init(){
  if(!location.hash.startsWith('#wish='))return home()
  data=JSON.parse(decodeURIComponent(location.hash.slice(6)))
  if(![data.msg,data.from,data.to].every(s=>typeof s==='string'&&s.length<=200)||![0,1,2].includes(data.place)||!Number.isInteger(data.color)||!colors[data.color])throw Error()
- en=!!data.en;arrival=true;place=data.place;locationView();setStage('open');world.show(data.color);world.light()
+ en=!!data.en;arrival=true;locationView();setStage('open');world.show(data.color);world.light()
  center.innerHTML='<div id="touch"><p id="tip">'+t('သင့်အတွက် ဆုတောင်းမီးပုံးလေး ရောက်နေပါတယ်','A lantern has arrived for you')+'</p><button class="gold" id="open">'+t('ဖွင့်ကြည့်မယ်','Open wish')+'</button></div>';$('open').onclick=done
  }catch{home()}
 }
