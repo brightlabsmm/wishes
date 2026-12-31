@@ -182,17 +182,9 @@ function readWish(i){
  const w=visible[i];setStage('done')
  // A wish opens as a letter sliding out of a The Day envelope.
  panel('<div class="mail"><div class="flap"></div><div class="back"></div><article class="letter"><p id="dear" dir="auto"></p><p id="letter" dir="auto"></p><small id="author"></small></article><div class="front"><span class="brand">'+icon('lamp')+'The Day</span></div></div>'
- +'<button class="gold" id="returnSky">'+t('မီးပုံးတွေ ပြန်ကြည့်မယ်','Back to lanterns')+'</button>'+(w.brand?'':'<button id="report">'+t('မသင့်တော်သောစာကို တိုင်ကြားမယ်','Report and hide')+'</button>'),'post')
+ +'<button class="gold" id="returnSky">'+t('မီးပုံးတွေ ပြန်ကြည့်မယ်','Back to lanterns')+'</button>','post')
  $('dear').textContent=w.to?w.to+' ♡':'';$('letter').textContent=w.wish
  $('author').textContent='— '+signer(w)
  $('close').onclick=$('returnSky').onclick=()=>{first=i;sky(true)}
- if(!w.brand)$('report').onclick=async()=>{
- if(!confirm(t('ဒီစာကို အများမြင်ကွင်းမှ ဖယ်ရှားရန် တိုင်ကြားမလား။','Report this wish and remove it from the shared sky?')))return
- try{
- const r=await fetch('/api/sky',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:w.id,report:true})})
- if(!r.ok)throw Error()
- shared=shared.filter(x=>x.id!==w.id);sky()
- }catch{$('report').textContent=t('ပြန်ကြိုးစားပါ','Try again')}
- }
 }
 addEventListener('resize',()=>{if(stage==='sky')sky(true)})
