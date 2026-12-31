@@ -148,7 +148,7 @@ function sky(keep=false){
  setStage('sky');world.reset()
  pending=[];if(!keep){page=0;visible=collection()}
  center.innerHTML='<div class="skyhead"><h2>'+t('ဆုတောင်းကောင်းကင်','Wish sky')+'</h2><div>'+t('ဆုတောင်းစာဖတ်ဖို့ မီးပုံးလေးကို နှိပ်ပါ','Tap a lantern to read its wish')+'</div></div><div id="field"></div><div id="skybar"><button id="leave">'+t('ပြန်ထွက်မယ်','Back')+'</button><button id="join" class="gold">'+icon('lamp')+t('ဆုတောင်းမယ်','Make a wish')+'</button><button id="more"></button></div>'
- $('leave').onclick=home;$('join').onclick=()=>form(false)
+ $('leave').onclick=home;$('join').onclick=()=>form()
 
  paintSky();updateSky();refresh()
 }
@@ -157,10 +157,17 @@ function paintSky(){
  const field=$('field'),size=capacity()
  if(!field)return
  field.replaceChildren()
+ // Lanterns rise in lanes without stopping: each lane holds `per` lanterns spaced evenly along the climb.
+ const per=innerHeight<=480?2:size===6?3:2,lanes=size/per
+ field.style.setProperty('--rise',field.clientHeight+'px')
  if(page*size>=visible.length)page=0
  for(let j=0;j<Math.min(size,visible.length);j++){
  const i=(page*size+j)%visible.length,w=visible[i],b=document.createElement('button')
- b.className='floating';b.style.setProperty('--tint',colors[w.color]);b.style.setProperty('--delay',(-j*1.77)+'s')
+ const lane=j%lanes,k=Math.floor(j/lanes),speed=[26,31,24,29][lane%4]
+ b.className='floating';b.style.setProperty('--tint',colors[w.color]);b.style.left=lane*100/lanes+'%';b.style.width=100/lanes+'%'
+ // Neighbouring lanes start half a gap apart, and each lane climbs at its own speed.
+ b.style.setProperty('--speed',speed+'s');b.style.setProperty('--delay',-speed*(k+lane%2*.5)/per+'s');b.style.setProperty('--sway',-j*1.77+'s')
+ b.style.setProperty('--k',k);b.style.setProperty('--per',per)
  b.innerHTML='<i></i><span><strong dir="auto"></strong><small></small></span>'
  b.querySelector('strong').textContent=w.wish
  b.querySelector('small').textContent=w.brand?'The Day':t('အမည်မဖော်လိုသူ','Anonymous')

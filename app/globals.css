@@ -71,3 +71,10 @@ main[data-stage=form] .close:hover,main[data-stage=form] .close:focus-visible,.r
 .result .acts>:last-child:nth-child(even){grid-column:1/-1}
 @media(max-width:480px){main[data-stage=form] .panel,.panel.result{padding:24px 16px}main[data-stage=form] .panel h2,.panel.result h2{margin-bottom:16px}main[data-stage=form] .close,.result .close{top:16px;right:8px}#write{gap:12px}#write .pair{grid-template-columns:1fr}#write textarea{height:88px}.result .acts{grid-template-columns:1fr}main[data-stage=home] #center{top:45%}}
 @media(prefers-reduced-motion:reduce){main[data-stage=form] .panel,.panel.result{animation-name:fade}#write button,#write button:hover,#write button:active,.result .acts button:active{transform:none}}
+/* Wish sky: lanterns rise through the field without stopping; lanes and timing are set in show.js. */
+#field{display:block;position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(#0000,#000 12%,#000 88%,#0000);mask-image:linear-gradient(#0000,#000 12%,#000 88%,#0000)}
+#field .floating{position:absolute;top:0;margin:0;padding:0 12px;animation:ascend var(--speed) linear var(--delay) infinite,sway 6s ease-in-out var(--sway) infinite alternate}
+#field .floating:hover,#field .floating:focus-visible{animation-play-state:paused}
+@keyframes ascend{from{translate:0 var(--rise)}to{translate:0 -100%}}
+@keyframes sway{from{transform:translateX(-8px) rotate(-1.5deg)}to{transform:translateX(8px) rotate(1.5deg)}}
+@media(prefers-reduced-motion:reduce){#field{-webkit-mask-image:none;mask-image:none}#field .floating{animation:none;top:calc((var(--k) + .15)*100%/var(--per))}}
