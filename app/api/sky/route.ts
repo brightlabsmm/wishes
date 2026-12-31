@@ -64,7 +64,7 @@ function name(value: unknown): string | null | undefined {
 }
 
 export async function POST(req: Request) {
-  if (req.headers.get("content-type") !== "application/json" || Number(req.headers.get("content-length")) > 2400) return bad();
+  if (req.headers.get("content-type") !== "application/json" || Number(req.headers.get("content-length")) > 6000) return bad();
   const body: Body = (await req.json().catch(() => null)) ?? {};
   const { id, color, later, wish, to, from, report } = body;
   if (typeof id !== "string" || !/^[a-f0-9-]{36}$/.test(id)) return bad();
@@ -75,7 +75,7 @@ export async function POST(req: Request) {
     return Response.json({ ok: true });
   }
   if (typeof color !== "number" || !Number.isInteger(color) || color < 0 || color > 4 || typeof later !== "boolean") return bad();
-  if (wish !== undefined && (typeof wish !== "string" || !wish.trim() || wish.length > 200)) return bad();
+  if (wish !== undefined && (typeof wish !== "string" || !wish.trim() || wish.length > 500)) return bad();
   const recipient = name(to);
   const sender = name(from);
   if (recipient === undefined || sender === undefined) return bad();
