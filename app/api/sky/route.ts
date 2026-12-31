@@ -77,7 +77,7 @@ export async function POST(req: Request) {
     return Response.json({ ok: true });
   }
   if (typeof color !== "number" || !Number.isInteger(color) || color < 0 || color > 4 || typeof later !== "boolean") return bad();
-  if (wish !== undefined && (typeof wish !== "string" || !wish.trim() || wish.length > 500)) return bad();
+  if (wish !== undefined && (typeof wish !== "string" || !wish.trim() || wish.length > 600)) return bad();
   const recipient = name(to);
   const sender = name(from);
   if (recipient === undefined || sender === undefined) return bad();

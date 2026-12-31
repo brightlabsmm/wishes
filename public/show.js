@@ -72,12 +72,12 @@ function form(to=''){
  const field=(id,label,control)=>'<div class="field"><label for="'+id+'">'+label+'</label>'+control+'</div>'
  panel('<h2>'+'နှစ်သစ်ဆုတောင်း'+'</h2><form id="write" novalidate>'
  +'<div class="pair">'+field('to','လက်ခံသူအမည်','<input id="to" maxlength="36" autocomplete="off"'+optional+'>')+field('from','သင့်အမည်','<input id="from" maxlength="36" autocomplete="off"'+optional+'>')+'</div>'
- +field('message','ဆုတောင်းစာ','<textarea maxlength="500" id="message" aria-required="true" placeholder="'+'ဆုတောင်းစာလေး ရေးပါ…'+'"></textarea><span id="count" aria-hidden="true">0/500</span>')
+ +field('message','ဆုတောင်းစာ','<textarea maxlength="600" id="message" aria-required="true" placeholder="'+'ဆုတောင်းစာလေး ရေးပါ…'+'"></textarea><span id="count" aria-hidden="true">0/600</span>')
  // Every wish is shared in the sky, and the finished popup gives a link to send it to someone.
  +''
  +'<p id="hint" role="alert"></p><button class="gold">'+icon('lamp')+'မီးပုံးထွန်းမယ်'+'</button></form>')
  $('to').value=to
- $('write').oninput=()=>{$('count').textContent=$('message').value.length+'/500';$('hint').textContent='';for(const id of ['to','message'])$(id).removeAttribute('aria-invalid')}
+ $('write').oninput=()=>{$('count').textContent=$('message').value.length+'/600';$('hint').textContent='';for(const id of ['to','message'])$(id).removeAttribute('aria-invalid')}
  $('write').onsubmit=e=>{e.preventDefault();const msg=$('message').value.trim(),dest=$('to').value.trim(),missing=msg?'':'message'
  if(missing){
  $('hint').textContent='ဆုတောင်းစာလေး ရေးပေးပါ။'
@@ -125,7 +125,7 @@ function init(){
   return
  }
  data=JSON.parse(decodeURIComponent(location.hash.slice(6)))
- if(![data.msg,data.from,data.to].every(s=>typeof s==='string'&&s.length<=500)||![0,1,2].includes(data.place)||!Number.isInteger(data.color)||!colors[data.color])throw Error()
+ if(![data.msg,data.from,data.to].every(s=>typeof s==='string'&&s.length<=600)||![0,1,2].includes(data.place)||!Number.isInteger(data.color)||!colors[data.color])throw Error()
  arrival=true;locationView();setStage('open');world.show(data.color);world.light()
  center.innerHTML='<div id="touch"><p id="tip">'+'သင့်အတွက် ဆုတောင်းမီးပုံးလေး ရောက်နေပါတယ်'+'</p><button class="gold" id="open">'+'ဖွင့်ကြည့်မယ်'+'</button></div>';$('open').onclick=done
  }catch{home()}
