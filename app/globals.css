@@ -27,7 +27,7 @@ main[data-stage=sky] #center{height:100%;z-index:1;background:linear-gradient(#0
 .floating:nth-child(even) i{transform:rotate(-8deg) scale(.9)}
 .floating i:after,.mini i:after{content:'';position:absolute;bottom:-2%;left:16%;width:68%;height:12%;border-radius:50%;background:radial-gradient(#fffbd4 24%,#ffbc55 49%,#ac4719 78%);box-shadow:0 0 13px #ffbd40}
 .floating i:before,.mini i:before{content:'✧';position:absolute;inset:0;display:grid;place-items:center;color:#83441696;font:25px Georgia}
-.mini i{margin:8px auto 25px}#letter{font-size:20px}#report{font-size:13px;border:0;color:#dfc5ae}#skybar{display:flex;align-items:center;justify-content:center;gap:12px}
+.mini i{margin:8px auto 25px}#letter{font-size:20px}#skybar{display:flex;align-items:center;justify-content:center;gap:12px}
 @keyframes glide{from{transform:translate(-.5vw,1.7vh)}to{transform:translate(.5vw,-2vh)}}
 @media(max-width:759px){main[data-stage=home] #center{top:41%}#explore{font-size:14px;margin-top:10px;min-height:40px}main[data-stage=sky] #center{padding:10vh 4vw 3vh}.skyhead h2{font-size:22px}.skyhead{font-size:12px}#field{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);gap:0 4vw}.floating i{width:5vh}.floating{gap:6px}.floating span{padding:4px 8px}.floating strong{font-size:13px;-webkit-line-clamp:1}.floating small{font-size:11px}#skybar{gap:6px}#skybar button{font-size:12px;padding:4px 10px;min-height:43px;gap:4px}#skybar svg{display:none}.floating:nth-child(n){margin:0}.floating:nth-child(even){margin-top:3vh}}
 @media(max-height:650px){.floating span{padding:3px 7px}.floating strong{-webkit-line-clamp:1}.floating i{width:4vh}.floating{gap:4px}.skyhead h2{display:none}#explore{margin-top:5px;min-height:32px}.skyhead{font-size:12px}}
