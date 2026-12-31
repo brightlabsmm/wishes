@@ -1,5 +1,5 @@
 import * as T from './three.js'
-export function scene(canvas,now,mid,colors,boom){
+export function scene(canvas,now,mid,colors){
  const ctx=canvas.getContext('2d'),rand=Math.random,pi=Math.PI,slow=matchMedia('(prefers-reduced-motion: reduce)').matches
  let w,h,renderer,object,mat,flame,active=false,lit=false,flight=0,color=0,last=0,next=0,fallback
  const space=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.1,50)
@@ -58,7 +58,7 @@ export function scene(canvas,now,mid,colors,boom){
  function burst(x,y,r,time){
  const points=[]
  for(let i=0;i<110;i++){const a=rand()*2*pi,d=r*Math.sqrt(1-rand()**2);points.push([Math.cos(a)*d,Math.sin(a)*d,rand()])}
- bursts.push({x,y,points,time});boom()
+ bursts.push({x,y,points,time})
  }
  function draw(ms){
  requestAnimationFrame(draw)

@@ -25,7 +25,7 @@
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     },
     {
-      "source": "/(three\\.js|lantern\\.json|.*\\.woff2|.*\\.ttf)",
+      "source": "/(three\\.js|lantern\\.json|.*\\.woff2|.*\\.ttf|.*\\.mp3)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=604800" }]
     },
     {
