@@ -101,15 +101,15 @@ function link(){return location.origin+location.pathname+'#wish='+encodeURICompo
 function done(){
  world.reset();setStage('done')
  // One gold action per view: reply to a received wish, otherwise share the link to your own.
- const lead=arrival?'<button class="gold" id="reply">'+t('ဆုတောင်းပြန်ပို့မယ်','Send a wish back')+'</button>':'<button class="gold" id="share">'+t('လင့်ခ် မျှဝေမယ်','Share wish link')+'</button><button id="copy">'+t('လင့်ခ် ကူးမယ်','Copy link')+'</button>'
- panel('<h2>'+t(arrival?'သင့်အတွက် ဆုတောင်း':later?'သန်းခေါင်မှာ လွှတ်တင်ပါမယ်':'ဆုတောင်းလေး ပြည့်ဝပါစေ',arrival?'A wish for you':later?'Scheduled for midnight':'May your wish come true')+'</h2><div class="wish"><p id="words" dir="auto"></p><small id="by"></small></div><div class="acts">'+lead+'<button id="together">'+t('အားလုံးရဲ့ ဆုတောင်းတွေ ဖတ်မယ်','Explore the wish sky')+'</button><button id="back">'+t('ကောင်းကင်ဆီ ပြန်သွားမယ်','Back to the sky')+'</button></div>','result')
+ const lead=arrival?'<button class="gold" id="reply">'+t('ဆုတောင်းပြန်ပို့မယ်','Send a wish back')+'</button>':'<button class="gold" id="share">'+t('လင့်ခ် မျှဝေမယ်','Share wish link')+'</button>'
+ panel('<h2>'+t(arrival?'သင့်အတွက် ဆုတောင်း':later?'သန်းခေါင်မှာ လွှတ်တင်ပါမယ်':'ဆုတောင်းလေး ပြည့်ဝပါစေ',arrival?'A wish for you':later?'Scheduled for midnight':'May your wish come true')+'</h2><div class="wish"><p id="words" dir="auto"></p><small id="by"></small></div><div class="acts">'+lead+'<button id="together">'+t('အားလုံးရဲ့ ဆုတောင်းတွေ ဖတ်မယ်','Explore the wish sky')+'</button></div>','result')
  $('words').textContent=(data.to?data.to+' ♡\n':'')+data.msg;$('by').textContent=data.from?'— '+data.from:''
  $('together').onclick=()=>{history.replaceState(null,'',location.pathname);arrival=false;sky()}
- $('back').onclick=home
  if(arrival)$('reply').onclick=()=>{arrival=false;history.replaceState(null,'',location.pathname);form(data.from)}
  else{
- $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link());$('copy').textContent=t('ကူးပြီးပါပြီ','Copied!')}catch{prompt('Wish link',link())}}
- $('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'The Day 2027',url:link()});else $('copy').click()}catch(e){if(e.name!=='AbortError')$('copy').click()}}
+ // Share sheet where the device has one; otherwise the link is copied and the button says so.
+ const copy=async()=>{try{await navigator.clipboard.writeText(link());$('share').textContent=t('ကူးပြီးပါပြီ','Copied!')}catch{prompt('Wish link',link())}}
+ $('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'The Day 2027',url:link()});else await copy()}catch(e){if(e.name!=='AbortError')await copy()}}
  }
 }
 function init(){
@@ -185,13 +185,11 @@ function swap(b){
 function updateSky(){visible=collection()}
 function readWish(i){
  const w=visible[i];setStage('done')
- panel('<div class="mini" style="--tint:'+colors[w.color]+'"><i></i></div><div class="wish"><p id="letter" dir="auto"></p><small id="author"></small></div>'
- +'<div class="acts"><button class="gold" id="next">'+t('နောက်တစ်ခု','Next wish')+' →</button><button id="prev">← '+t('အရင်တစ်ခု','Previous')+'</button><button id="returnSky">'+t('မီးပုံးတွေ ပြန်ကြည့်မယ်','Back to lanterns')+'</button></div>'
- +(w.brand?'':'<button id="report">'+t('မသင့်တော်သောစာကို တိုင်ကြားမယ်','Report and hide')+'</button>'),'result read')
- $('letter').textContent=(w.to?w.to+' ♡\n':'')+w.wish
+ // A wish opens as a letter sliding out of a The Day envelope.
+ panel('<div class="mail"><div class="flap"></div><div class="back"></div><article class="letter"><p id="dear" dir="auto"></p><p id="letter" dir="auto"></p><small id="author"></small></article><div class="front"><span class="brand">'+icon('lamp')+'The Day</span></div></div>'
+ +'<button class="gold" id="returnSky">'+t('မီးပုံးတွေ ပြန်ကြည့်မယ်','Back to lanterns')+'</button>'+(w.brand?'':'<button id="report">'+t('မသင့်တော်သောစာကို တိုင်ကြားမယ်','Report and hide')+'</button>'),'post')
+ $('dear').textContent=w.to?w.to+' ♡':'';$('letter').textContent=w.wish
  $('author').textContent='— '+signer(w)
- $('prev').onclick=()=>readWish((i+visible.length-1)%visible.length)
- $('next').onclick=()=>readWish((i+1)%visible.length)
  $('close').onclick=$('returnSky').onclick=()=>{first=i;sky(true)}
  if(!w.brand)$('report').onclick=async()=>{
  if(!confirm(t('ဒီစာကို အများမြင်ကွင်းမှ ဖယ်ရှားရန် တိုင်ကြားမလား။','Report this wish and remove it from the shared sky?')))return

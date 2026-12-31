@@ -69,15 +69,29 @@ main[data-stage=form] .close:hover,main[data-stage=form] .close:focus-visible,.r
 .result .acts .gold{grid-column:1/-1;border-color:#ffe3a6;background:#f6c463;color:#361e09;font-size:16px;line-height:24px}
 .result .acts .gold:hover,.result .acts .gold:focus-visible{border-color:#ffe3a6;background:#ffd98a}
 .result .acts>:last-child:nth-child(even){grid-column:1/-1}
-/* Reading one wish from the sky: same frame and buttons as the finished wish */
-.panel.read{animation-name:fade;animation-duration:.3s}
-.read .mini i{margin:0 auto 24px}
-.read #letter{margin:0;font:18px/1.8 Arial,Burma;color:#fff}
-.read #author{margin-top:8px;text-align:end;font:14px/24px Arial,Burma;color:#b9c0d2}
-.read #report{width:fit-content;min-height:44px;margin:16px auto 0;padding:0 12px;border:0;border-radius:8px;background:none;color:#b9c0d2;font:14px/20px Arial,Burma;text-decoration:underline;text-underline-offset:4px;box-shadow:none;transition:color .3s cubic-bezier(.22,1,.36,1)}
-.read #report:hover,.read #report:focus-visible{color:#fff;background:none;box-shadow:none;transform:none}
-@media(max-width:480px){main[data-stage=form] .panel,.panel.result{padding:24px 16px}main[data-stage=form] .panel h2,.panel.result h2{margin-bottom:16px}main[data-stage=form] .close,.result .close{top:16px;right:8px}#write{gap:12px}#write .pair{grid-template-columns:1fr}#write textarea{height:88px}.result .acts{grid-template-columns:1fr}main[data-stage=home] #center{top:45%}}
-@media(prefers-reduced-motion:reduce){main[data-stage=form] .panel,.panel.result{animation-name:fade}#write button,#write button:hover,#write button:active,.result .acts button:active{transform:none}}
+/* Reading one wish from the sky: a letter sliding out of a The Day envelope */
+.panel.post{width:min(92%,384px);padding:56px 0 0;border:0;background:none;box-shadow:none;text-align:start;scrollbar-width:none;animation:fade .3s cubic-bezier(.22,1,.36,1) both}
+.post .close{top:0;right:0;width:44px;min-height:44px;margin:0;padding:0;border:1px solid #ffffff66;border-radius:9999px;background:#06132af5;font:24px/1 Arial;transition:background-color .3s cubic-bezier(.22,1,.36,1)}
+.post .close:hover,.post .close:focus-visible{background:#1a2947;box-shadow:none;transform:none}
+.post .mail{position:relative;isolation:isolate;overflow:hidden;padding-bottom:88px;border-radius:12px}
+.post .letter{position:relative;z-index:1;width:86%;min-height:200px;margin:0 auto;padding:24px 24px 112px;border-radius:8px 8px 0 0;background:#fbf3e6;animation:emerge .8s cubic-bezier(.22,1,.36,1) .2s both}
+.post .letter p{margin:0;font:18px/1.8 Arial,Burma;color:#3b2a1a}
+.post #dear{margin-bottom:4px;font-weight:700;color:#8a6a2f}.post #dear:empty{display:none}
+.post #author{margin-top:12px;text-align:end;font:14px/24px Arial,Burma;color:#7a6650}
+.post .back,.post .front,.post .flap{position:absolute;left:0;right:0}
+.post .back{bottom:0;height:176px;z-index:0;background:#a9804a}
+.post .flap{bottom:176px;height:80px;z-index:0;background:#bd945c;clip-path:polygon(0 100%,50% 0,100% 100%)}
+.post .front{bottom:0;height:176px;z-index:2;background:#d6ae78;clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%)}
+.post .front:before{content:'';position:absolute;inset:0;background:#e2c08f;clip-path:polygon(0 100%,50% 44%,100% 100%)}
+.post .front .brand{position:absolute;left:0;right:0;bottom:16px;padding:0;background:none;color:#5a3c1c;font-size:30px;text-shadow:none}
+.post .front .brand svg{width:22px;height:30px}
+.post #returnSky{width:100%;min-height:48px;margin:24px 0 0;padding:8px 12px;border:1px solid #ffe3a6;border-radius:12px;background:#f6c463;color:#361e09;font:500 16px/24px Arial,Burma;box-shadow:none;transition:background-color .3s cubic-bezier(.22,1,.36,1)}
+.post #returnSky:hover,.post #returnSky:focus-visible{background:#ffd98a;box-shadow:none;transform:none}
+.post #report{width:fit-content;min-height:44px;margin:8px auto 0;padding:0 12px;border:0;border-radius:8px;background:none;color:#e6e9f2;font:14px/20px Arial,Burma;text-decoration:underline;text-underline-offset:4px;text-shadow:0 1px 6px #000;box-shadow:none}
+.post #report:hover,.post #report:focus-visible{color:#fff;background:none;box-shadow:none;transform:none}
+.post button:focus-visible{outline:2px solid #ffd88a;outline-offset:2px}
+@keyframes emerge{from{translate:0 calc(100% - 64px)}}
+@media(prefers-reduced-motion:reduce){.post .letter{animation:fade .3s both}}
 /* Wish sky: lanterns rise through the field without stopping; lanes and timing are set in show.js. */
 #field{display:block;position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(#0000,#000 12%,#000 88%,#0000);mask-image:linear-gradient(#0000,#000 12%,#000 88%,#0000)}
 #field .floating{position:absolute;top:0;margin:0;padding:0 12px;animation:ascend var(--speed) linear var(--delay) infinite,sway 6s ease-in-out var(--sway) infinite alternate}
