@@ -98,3 +98,15 @@ main[data-stage=form] .close:hover,main[data-stage=form] .close:focus-visible,.r
 @keyframes ascend{from{translate:0 var(--rise)}to{translate:0 -100%}}
 @keyframes sway{from{transform:translateX(-8px) rotate(-1.5deg)}to{transform:translateX(8px) rotate(1.5deg)}}
 @media(prefers-reduced-motion:reduce){#field{-webkit-mask-image:none;mask-image:none}#field .floating{animation:none;top:calc((var(--k) + .15)*100%/var(--per))}}
+/* Sky lanterns: ten drawn shapes tinted by the wish colour; five carry The Day mark */
+.floating .lamp{display:block;flex:none;width:clamp(48px,8.5vh,92px);overflow:visible;transform:rotate(5deg);filter:drop-shadow(0 0 10px color-mix(in srgb,var(--tint) 62%,transparent))}
+.floating:nth-child(even) .lamp{transform:rotate(-6deg) scale(.92)}
+.lamp .skin{fill:var(--tint)}
+.lamp .ink{fill:none;stroke:#5a2a0a;stroke-opacity:.38;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.lamp .dark{fill:#3a1206;fill-opacity:.28}
+.lamp .cap{fill:#8a4a1c}
+.lamp .rim{fill:#fff6c9;stroke:#9a4f1d;stroke-width:1.4}
+.lamp .mark path{fill:none;stroke:#4a2408;stroke-opacity:.85;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lamp .mark text{fill:#4a2408;fill-opacity:.88;font:400 13px/1 var(--font-script),"Great Vibes",cursive}
+@media(max-width:760px){.floating .lamp{width:6.5vh}}
+@media(max-height:650px){.floating .lamp{width:5vh}}
