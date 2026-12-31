@@ -2,19 +2,21 @@ import {scene} from './world.js'
 const $=id=>document.getElementById(id), app=$('app'),mid=Date.parse('2027-01-01T00:00:00+06:30')
 const paths={lamp:'M5 4Q12 1 19 4L17 17Q12 19 7 17Z M5 5Q12 8 19 5M7 15Q12 13 17 15M10 6L11 14M14 6L13 14M12 18V23M9 18V21M15 18V21',mail:'M2 5H22V19H2ZM2 6L12 13L22 6',globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2',mute:'M3 9H7L12 5V19L7 15H3ZM16 9L22 15M22 9L16 15',sound:'M3 9H7L12 5V19L7 15H3ZM16 9Q19 12 16 15M19 6Q25 12 19 18',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6V12L16 14'}
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.55"><path d="'+paths[k]+'"/></svg>'
-app.innerHTML='<div id="land"></div><div id="veil"></div><canvas id="fx"></canvas><header><div class="brand">'+icon('lamp')+'The Day</div><div class="row"><button id="language"></button><button id="audio" class="round" aria-label="Sound">'+icon('mute')+'</button></div></header><div id="center"></div><footer></footer><div id="finale"></div>'
+app.innerHTML='<div id="land"></div><div id="veil"></div><canvas id="fx"></canvas><header><div class="brand">'+icon('lamp')+'The Day</div><div class="row"><button id="language"></button><button id="audio" class="round" aria-label="Sound">'+icon('sound')+'</button></div></header><div id="center"></div><footer></footer><div id="finale"></div>'
 // Shwedagon (2.webp) is the only location.
 const place=2
-let en=false,gift=false,data={},color=0,later=false,offset=0,count=null,ctx,enabled=false,seen=new Set(),requestId,arrival=false,stage='home'
+let en=false,gift=false,data={},color=0,later=false,offset=0,count=null,ctx,enabled=true,seen=new Set(),requestId,arrival=false,stage='home'
 const now=()=>Date.now()+offset,t=(my,english)=>en?english:my,center=$('center'),foot=document.querySelector('footer')
 function boom(){
- if(!enabled)return
+ if(!enabled||!ctx)return
  const b=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),a=b.getChannelData(0)
  for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*Math.exp(-6*i/a.length)
  const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter()
  src.buffer=b;filter.frequency.value=220;src.connect(filter).connect(ctx.destination);src.start()
 }
 $('audio').onclick=()=>{ctx??=new AudioContext();ctx.resume();enabled=!enabled;$('audio').innerHTML=icon(enabled?'sound':'mute');boom()}
+// Sound is on by default, but browsers only allow audio after the first tap or key press.
+for(const k of ['pointerdown','keydown'])addEventListener(k,()=>{ctx??=new AudioContext();ctx.resume()},{once:true})
 const colors=['#ff922d','#fa4440','#ffecd0','#519afa','#ff88b1']
 const world=scene($('fx'),now,mid,colors,boom)
 function setStage(s){stage=app.dataset.stage=s;$('language').hidden=s!=='home';$('language').style.display=s==='home'?'flex':'none'}
