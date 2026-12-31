@@ -78,15 +78,10 @@ function form(to=''){
 }
 function ignite(){
  setStage('light');world.show(color)
- center.innerHTML='<div id="touch"><p id="tip">'+t('မီးပုံးလေးကို ဖိထားပါ','Hold the lantern to light it')+'</p><button class="gold" id="go"></button></div><button class="close" style="top:0;right:5%" id="close">×</button>'
+ // One tap lights the lantern and sends it up; the tip line is only used for a failed send.
+ center.innerHTML='<div id="touch"><p id="tip" role="alert"></p><button class="gold" id="go">'+t('မီးထွန်းပြီး လွှတ်တင်မယ်','Light and release')+'</button></div><button class="close" style="top:0;right:5%" id="close">×</button>'
  $('close').onclick=home
- const touch=$('touch'),go=$('go');let lit=false,startY,timer
- go.textContent=t('နှိပ်ပြီး မီးထွန်းမယ်','Tap to light')
- function light(){if(stage!=='light')return;lit=true;world.light();$('tip').textContent=t('အပေါ်သို့ ပွတ်ဆွဲပါ','Swipe up to release');go.textContent=later?t('သန်းခေါင်မှာ လွှတ်မယ်','Schedule for midnight'):t('လွှတ်တင်မယ်','Release lantern')}
- touch.onpointerdown=e=>{if(e.target===go)return;touch.setPointerCapture(e.pointerId);startY=e.clientY;if(!lit)timer=setTimeout(light,650)}
- touch.onpointercancel=()=>clearTimeout(timer)
- touch.onpointerup=e=>{clearTimeout(timer);if(lit&&startY-e.clientY>40)release()}
- go.onclick=()=>lit?release():light()
+ $('go').onclick=()=>{if(stage!=='light')return;$('go').disabled=true;world.light();setTimeout(release,900)}
 }
 async function release(){
  if(stage!=='light')return;setStage('wait');$('go').disabled=true;$('close').style.display='none'
