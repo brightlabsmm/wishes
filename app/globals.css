@@ -109,3 +109,6 @@ main[data-stage=form] .close:hover,main[data-stage=form] .close:focus-visible,.r
 .lamp .mark text{fill:#4a2408;fill-opacity:.88;font:400 13px/1 var(--font-script),"Great Vibes",cursive}
 @media(max-width:760px){.floating .lamp{width:6.5vh}}
 @media(max-height:650px){.floating .lamp{width:5vh}}
+/* No visible scrollbars anywhere; touch, wheel and keys still scroll */
+*{scrollbar-width:none!important}
+::-webkit-scrollbar{display:none}
