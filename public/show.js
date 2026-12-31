@@ -5,7 +5,7 @@ const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 app.innerHTML='<div id="land"></div><div id="veil"></div><canvas id="fx"></canvas><header><div class="brand">'+icon('lamp')+'The Day</div><div class="row"><button id="language"></button><button id="audio" class="round" aria-label="Sound">'+icon('sound')+'</button></div></header><div id="center"></div><footer></footer><div id="finale"></div>'
 // Shwedagon (2.webp) is the only location.
 const place=2
-let en=false,gift=false,data={},color=0,later=false,offset=0,count=null,ctx,enabled=true,seen=new Set(),requestId,arrival=false,stage='home'
+let en=false,data={},color=0,later=false,offset=0,count=null,ctx,enabled=true,seen=new Set(),requestId,arrival=false,stage='home'
 const now=()=>Date.now()+offset,t=(my,english)=>en?english:my,center=$('center'),foot=document.querySelector('footer')
 function boom(){
  if(!enabled||!ctx)return
@@ -21,15 +21,15 @@ const colors=['#ff922d','#fa4440','#ffecd0','#519afa','#ff88b1']
 const world=scene($('fx'),now,mid,colors,boom)
 function setStage(s){stage=app.dataset.stage=s;$('language').hidden=s!=='home';$('language').style.display=s==='home'?'flex':'none'}
 function locationView(){$('land').style.backgroundImage='url(/'+place+'.webp)'}
-let shared=[],publish=false,page=0,visible=[],pending=[]
+let shared=[],page=0,visible=[],pending=[]
 function home(){
  history.replaceState(null,'',location.pathname)
  arrival=false;world.reset();setStage('home');locationView()
  $('language').innerHTML=icon('globe')+t('EN','မြန်မာ')
- center.innerHTML='<div class="kicker">Happy New Year</div><div class="wrap"><div class="year">2027</div><span class="star" style="left:13%;top:4%">✦</span><span class="star" style="right:12%;bottom:10%">✦</span></div><h1>'+t('ကောင်းကင်တစ်ခုတည်းအောက်မှာ အတူဆုတောင်းကြမယ်','One sky, a thousand wishes')+'</h1><div class="row actions"><button id="mine" class="gold">'+icon('lamp')+t('ဆုတောင်းမယ်','Make a wish')+'</button><button id="send">'+icon('mail')+t('ဆုတောင်းပို့မယ်','Send a wish')+'</button></div>'
+ center.innerHTML='<div class="kicker">Happy New Year</div><div class="wrap"><div class="year">2027</div><span class="star" style="left:13%;top:4%">✦</span><span class="star" style="right:12%;bottom:10%">✦</span></div><h1>'+t('ကောင်းကင်တစ်ခုတည်းအောက်မှာ အတူဆုတောင်းကြမယ်','One sky, a thousand wishes')+'</h1><div class="row actions"><button id="mine" class="gold">'+icon('lamp')+t('ဆုတောင်းမယ်','Make a wish')+'</button></div>'
  center.insertAdjacentHTML('beforeend','<button id="explore">✦ '+t('အားလုံးရဲ့ ဆုတောင်းတွေ ဖတ်မယ်','Explore the wish sky')+' →</button>')
  $('explore').onclick=()=>sky()
- $('mine').onclick=()=>form(false);$('send').onclick=()=>form(true)
+ $('mine').onclick=()=>form()
  foot.innerHTML='<div class="stat">'+icon('lamp')+'<div><b id="total"></b><small>'+t('လွှတ်တင်ပြီး မီးပုံးများ','Lanterns released')+'</small></div></div><div class="stat">'+icon('clock')+'<div><b id="time"></b><small id="caption"></small></div></div>'
  tick()
 }
@@ -57,23 +57,22 @@ async function refresh(){
 }
 async function poll(){if(!document.hidden)await refresh();setTimeout(poll,3500+Math.random()*1000)}poll()
 function panel(html,kind=''){center.innerHTML='<section class="panel '+kind+'"><button class="close" aria-label="Close" id="close">×</button>'+html+'</section>';$('close').onclick=home}
-function form(g,to=''){
+function form(to=''){
  // Each lantern gets one of the five colours at random.
- gift=g;publish=!g;later=false;color=Math.floor(Math.random()*colors.length);setStage('form')
- // The recipient is required for a gift link and optional for your own wish.
+ later=false;color=Math.floor(Math.random()*colors.length);setStage('form')
  const optional=' placeholder="'+t('မဖြည့်လည်းရပါတယ်','Optional')+'"'
  const field=(id,label,control)=>'<div class="field"><label for="'+id+'">'+label+'</label>'+control+'</div>'
- panel('<h2>'+t(g?'ချစ်ရသူအတွက် ဆုတောင်း':'နှစ်သစ်ဆုတောင်း',g?'Send a wish':'Make a wish')+'</h2><form id="write" novalidate>'
- +'<div class="pair">'+field('to',t('လက်ခံသူအမည်','To'),'<input id="to" maxlength="36" autocomplete="off"'+(g?' aria-required="true"':optional)+'>')+field('from',t('သင့်အမည်','From'),'<input id="from" maxlength="36" autocomplete="off"'+optional+'>')+'</div>'
+ panel('<h2>'+t('နှစ်သစ်ဆုတောင်း','Make a wish')+'</h2><form id="write" novalidate>'
+ +'<div class="pair">'+field('to',t('လက်ခံသူအမည်','To'),'<input id="to" maxlength="36" autocomplete="off"'+optional+'>')+field('from',t('သင့်အမည်','From'),'<input id="from" maxlength="36" autocomplete="off"'+optional+'>')+'</div>'
  +field('message',t('ဆုတောင်းစာ','Your wish'),'<textarea maxlength="200" id="message" aria-required="true" placeholder="'+t('ဆုတောင်းစာလေး ရေးပါ…','Write your wish…')+'"></textarea><span id="count" aria-hidden="true">0/200</span>')
- // Your own wish is always shared in the sky; a gift wish stays behind its link.
- +'<small id="privacy">'+(g?t('လင့်ခ်ရသူတိုင်း စာဖတ်နိုင်ပါတယ်။','Anyone with the link can read your wish.'):t('စာကို လူတိုင်းဖတ်နိုင်ပါတယ်။ ကိုယ်ရေးအချက်အလက် မထည့်ပါနဲ့။','Anyone can read the message. Leave out personal details.'))+'</small>'
+ // Every wish is shared in the sky, and the finished popup gives a link to send it to someone.
+ +'<small id="privacy">'+t('စာကို လူတိုင်းဖတ်နိုင်ပါတယ်။ ကိုယ်ရေးအချက်အလက် မထည့်ပါနဲ့။','Anyone can read the message. Leave out personal details.')+'</small>'
  +'<p id="hint" role="alert"></p><button class="gold">'+icon('lamp')+t('မီးပုံးထွန်းမယ်','Light my lantern')+'</button></form>')
  $('to').value=to
  $('write').oninput=()=>{$('count').textContent=$('message').value.length+'/200';$('hint').textContent='';for(const id of ['to','message'])$(id).removeAttribute('aria-invalid')}
- $('write').onsubmit=e=>{e.preventDefault();const msg=$('message').value.trim(),dest=$('to').value.trim(),missing=g&&!dest?'to':msg?'':'message'
+ $('write').onsubmit=e=>{e.preventDefault();const msg=$('message').value.trim(),dest=$('to').value.trim(),missing=msg?'':'message'
  if(missing){
- $('hint').textContent=missing==='to'?t('လက်ခံသူအမည် ထည့်ပေးပါ။','Add the name of the person this wish is for.'):t('ဆုတောင်းစာလေး ရေးပေးပါ။','Write a wish before you light the lantern.')
+ $('hint').textContent=t('ဆုတောင်းစာလေး ရေးပေးပါ။','Write a wish before you light the lantern.')
  $(missing).setAttribute('aria-invalid','true');$(missing).focus();return}
  data={msg,to:dest,from:$('from').value.trim(),color,place,en};requestId=crypto.randomUUID();ignite()}
 }
@@ -92,7 +91,7 @@ function ignite(){
 async function release(){
  if(stage!=='light')return;setStage('wait');$('go').disabled=true;$('close').style.display='none'
  try{
- const r=await fetch('/api/sky',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:requestId,color,later,wish:publish&&!gift?data.msg:undefined}),signal:AbortSignal.timeout(9000)})
+ const r=await fetch('/api/sky',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:requestId,color,later,wish:data.msg}),signal:AbortSignal.timeout(9000)})
  if(!r.ok)throw Error()
  const v=await r.json();later=v.at>now()
  }catch{setStage('light');$('close').style.display='';$('tip').textContent=t('လိုင်းမကောင်းပါ။ ပြန်ကြိုးစားပါ။','Connection failed. Try again.');$('go').disabled=false;return}
@@ -101,14 +100,14 @@ async function release(){
 function link(){return location.origin+location.pathname+'#wish='+encodeURIComponent(JSON.stringify(data))}
 function done(){
  world.reset();setStage('done')
- // One gold action per view: reply to a received wish, share a gift link, otherwise explore the sky.
- const lead=arrival?'<button class="gold" id="reply">'+t('ဆုတောင်းပြန်ပို့မယ်','Send a wish back')+'</button>':gift?'<button class="gold" id="share">'+t('လင့်ခ် မျှဝေမယ်','Share wish link')+'</button><button id="copy">'+t('လင့်ခ် ကူးမယ်','Copy link')+'</button>':''
- panel('<h2>'+t(arrival?'သင့်အတွက် ဆုတောင်း':later?'သန်းခေါင်မှာ လွှတ်တင်ပါမယ်':'ဆုတောင်းလေး ပြည့်ဝပါစေ',arrival?'A wish for you':later?'Scheduled for midnight':'May your wish come true')+'</h2><div class="wish"><p id="words" dir="auto"></p><small id="by"></small></div><div class="acts">'+lead+'<button id="together"'+(lead?'':' class="gold"')+'>'+t('အားလုံးရဲ့ ဆုတောင်းတွေ ဖတ်မယ်','Explore the wish sky')+'</button><button id="save">'+t('ကတ်သိမ်းမယ်','Download card')+'</button><button id="back">'+t('ကောင်းကင်ဆီ ပြန်သွားမယ်','Back to the sky')+'</button></div>','result')
+ // One gold action per view: reply to a received wish, otherwise share the link to your own.
+ const lead=arrival?'<button class="gold" id="reply">'+t('ဆုတောင်းပြန်ပို့မယ်','Send a wish back')+'</button>':'<button class="gold" id="share">'+t('လင့်ခ် မျှဝေမယ်','Share wish link')+'</button><button id="copy">'+t('လင့်ခ် ကူးမယ်','Copy link')+'</button>'
+ panel('<h2>'+t(arrival?'သင့်အတွက် ဆုတောင်း':later?'သန်းခေါင်မှာ လွှတ်တင်ပါမယ်':'ဆုတောင်းလေး ပြည့်ဝပါစေ',arrival?'A wish for you':later?'Scheduled for midnight':'May your wish come true')+'</h2><div class="wish"><p id="words" dir="auto"></p><small id="by"></small></div><div class="acts">'+lead+'<button id="together">'+t('အားလုံးရဲ့ ဆုတောင်းတွေ ဖတ်မယ်','Explore the wish sky')+'</button><button id="save">'+t('ကတ်သိမ်းမယ်','Download card')+'</button><button id="back">'+t('ကောင်းကင်ဆီ ပြန်သွားမယ်','Back to the sky')+'</button></div>','result')
  $('words').textContent=(data.to?data.to+' ♡\n':'')+data.msg;$('by').textContent=data.from?'— '+data.from:''
  $('together').onclick=()=>{history.replaceState(null,'',location.pathname);arrival=false;sky()}
  $('back').onclick=home;$('save').onclick=card
- if(arrival)$('reply').onclick=()=>{arrival=false;history.replaceState(null,'',location.pathname);form(true,data.from)}
- else if(gift){
+ if(arrival)$('reply').onclick=()=>{arrival=false;history.replaceState(null,'',location.pathname);form(data.from)}
+ else{
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link());$('copy').textContent=t('ကူးပြီးပါပြီ','Copied!')}catch{prompt('Wish link',link())}}
  $('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'The Day 2027',url:link()});else $('copy').click()}catch(e){if(e.name!=='AbortError')$('copy').click()}}
  }
