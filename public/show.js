@@ -54,7 +54,7 @@ async function refresh(){
  tick()
 }
 async function poll(){if(!document.hidden)await refresh();setTimeout(poll,3500+Math.random()*1000)}poll()
-function panel(html){center.innerHTML='<section class="panel"><button class="close" aria-label="Close" id="close">×</button>'+html+'</section>';$('close').onclick=home}
+function panel(html,kind=''){center.innerHTML='<section class="panel '+kind+'"><button class="close" aria-label="Close" id="close">×</button>'+html+'</section>';$('close').onclick=home}
 function form(g,to=''){
  publish=false;gift=g;later=false;color=0;setStage('form')
  // The recipient is required for a gift link and optional for your own wish.
@@ -104,9 +104,10 @@ async function release(){
 function link(){return location.origin+location.pathname+'#wish='+encodeURIComponent(JSON.stringify(data))}
 function done(){
  world.reset();setStage('done')
- panel('<h2>'+t(arrival?'သင့်အတွက် ဆုတောင်း':later?'သန်းခေါင်မှာ လွှတ်တင်ပါမယ်':'ဆုတောင်းလေး ပြည့်ဝပါစေ',arrival?'A wish for you':later?'Scheduled for midnight':'May your wish come true')+'</h2><p id="words"></p><small id="by"></small>'+(arrival?'<button class="gold" id="reply">'+t('ဆုတောင်းပြန်ပို့မယ်','Send a wish back')+'</button>':gift?'<button class="gold" id="share">'+t('လင့်ခ် မျှဝေမယ်','Share wish link')+'</button><button id="copy">'+t('လင့်ခ် ကူးမယ်','Copy link')+'</button>':'')+'<button id="save">'+t('ကတ်သိမ်းမယ်','Download card')+'</button><button id="back">'+t('ကောင်းကင်ဆီ ပြန်သွားမယ်','Back to the sky')+'</button>')
- $('words').textContent=(data.to?data.to+' ♡\n':'')+data.msg;$('by').textContent=data.from?'— '+data.from:''
- $('back').insertAdjacentHTML('beforebegin','<button class="gold" id="together">'+t('အားလုံးရဲ့ ဆုတောင်းတွေ ဖတ်မယ်','Explore the wish sky')+'</button>')
+ // One gold action per view: reply to a received wish, share a gift link, otherwise explore the sky.
+ const lead=arrival?'<button class="gold" id="reply">'+t('ဆုတောင်းပြန်ပို့မယ်','Send a wish back')+'</button>':gift?'<button class="gold" id="share">'+t('လင့်ခ် မျှဝေမယ်','Share wish link')+'</button><button id="copy">'+t('လင့်ခ် ကူးမယ်','Copy link')+'</button>':''
+ panel('<h2>'+t(arrival?'သင့်အတွက် ဆုတောင်း':later?'သန်းခေါင်မှာ လွှတ်တင်ပါမယ်':'ဆုတောင်းလေး ပြည့်ဝပါစေ',arrival?'A wish for you':later?'Scheduled for midnight':'May your wish come true')+'</h2><div class="wish"><p id="words" dir="auto"></p><small id="by"></small></div><div class="acts">'+lead+'<button id="together"'+(lead?'':' class="gold"')+'>'+t('အားလုံးရဲ့ ဆုတောင်းတွေ ဖတ်မယ်','Explore the wish sky')+'</button><button id="save">'+t('ကတ်သိမ်းမယ်','Download card')+'</button><button id="back">'+t('ကောင်းကင်ဆီ ပြန်သွားမယ်','Back to the sky')+'</button></div>','result')
+ $('words').textContent=(data.to?data.to+' ♡\n':'')+data.msg;$('by').textContent=data.from?'— '+data.from:''
  $('together').onclick=()=>{history.replaceState(null,'',location.pathname);arrival=false;sky()}
  $('back').onclick=home;$('save').onclick=card
  if(arrival)$('reply').onclick=()=>{arrival=false;history.replaceState(null,'',location.pathname);form(true,data.from)}

@@ -33,10 +33,10 @@ main[data-stage=sky] #center{height:100%;z-index:1;background:linear-gradient(#0
 @media(max-height:480px){#field{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr}.floating small{display:none}#skybar button{min-height:34px;font-size:12px}.floating:nth-child(n){margin:0}}
 @media(prefers-reduced-motion:reduce){.floating{animation:none}}
 /* Wish form. Spacing, radius and type steps follow .claude/skills/landing-page-design; line heights stay taller where Myanmar text wraps. */
-main[data-stage=form] .panel{width:min(92%,448px);padding:32px;border-color:#ffd89540;text-align:start;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent;animation:rise .5s cubic-bezier(.22,1,.36,1) both}
-main[data-stage=form] .panel h2{margin:0 48px 24px 0;font:500 24px/32px Georgia,Burma;text-wrap:balance}
-main[data-stage=form] .close{top:24px;right:24px;width:48px;min-height:48px;margin:0;padding:0;border-radius:9999px;font:24px/1 Arial;transition:background-color .3s cubic-bezier(.22,1,.36,1)}
-main[data-stage=form] .close:hover,main[data-stage=form] .close:focus-visible{background:#ffffff14;box-shadow:none;transform:none}
+main[data-stage=form] .panel,.panel.result{width:min(92%,448px);padding:32px;border-color:#ffd89540;text-align:start;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent;animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+main[data-stage=form] .panel h2,.panel.result h2{margin:0 48px 24px 0;font:500 24px/32px Georgia,Burma;text-wrap:balance}
+main[data-stage=form] .close,.result .close{top:24px;right:24px;width:48px;min-height:48px;margin:0;padding:0;border-radius:9999px;font:24px/1 Arial;transition:background-color .3s cubic-bezier(.22,1,.36,1)}
+main[data-stage=form] .close:hover,main[data-stage=form] .close:focus-visible,.result .close:hover,.result .close:focus-visible{background:#ffffff14;box-shadow:none;transform:none}
 #write{display:flex;flex-direction:column;gap:16px;margin:0}
 #write .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #write .field{display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -51,7 +51,7 @@ main[data-stage=form] .close:hover,main[data-stage=form] .close:focus-visible{ba
 #colors{display:flex;gap:12px}
 #write button{margin:0;box-shadow:none;transition:background-color .3s cubic-bezier(.22,1,.36,1),border-color .3s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)}
 #write button:hover,#write button:focus-visible{box-shadow:none;transform:none}
-#write button:focus-visible,#write .share input:focus-visible,main[data-stage=form] .close:focus-visible{outline:2px solid #ffd88a;outline-offset:2px}
+#write button:focus-visible,#write .share input:focus-visible,main[data-stage=form] .close:focus-visible,.result button:focus-visible{outline:2px solid #ffd88a;outline-offset:2px}
 #write button:active{transform:scale(.98)}
 #write .swatch{position:relative;width:44px;min-height:44px;padding:0;border:1px solid #ffffff66;border-radius:9999px}
 #write .swatch:hover{transform:scale(1.08)}
@@ -71,5 +71,16 @@ main[data-stage=form] .close:hover,main[data-stage=form] .close:focus-visible{ba
 #write .gold{width:100%;min-height:48px;margin-top:8px;padding:8px 12px;border:1px solid #ffe3a6;border-radius:12px;background:#f6c463;color:#361e09;font:500 16px/24px Arial,Burma}
 #write .gold:hover{background:#ffd98a}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}@keyframes fade{from{opacity:0}}
-@media(max-width:480px){main[data-stage=form] .panel{padding:24px}main[data-stage=form] .close{top:16px;right:16px}#write .pair{grid-template-columns:1fr}#write textarea{height:96px}}
-@media(prefers-reduced-motion:reduce){main[data-stage=form] .panel{animation-name:fade}#write button,#write button:hover,#write button:active{transform:none}}
+/* Finished wish */
+.result .wish{padding:16px;border:1px solid #ffffff38;border-radius:12px;background:#ffffff0a}
+.result #words{margin:0;font:18px/1.8 Arial,Burma;color:#fff}
+.result #by{margin-top:8px;text-align:end;font:14px/24px Arial,Burma;color:#b9c0d2}.result #by:empty{display:none}
+.result .acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+.result .acts button{margin:0;min-height:48px;padding:8px 12px;border:1px solid #ffffff66;border-radius:12px;background:#ffffff0a;color:#fff4d9;font:500 14px/20px Arial,Burma;box-shadow:none;transition:background-color .3s cubic-bezier(.22,1,.36,1),border-color .3s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)}
+.result .acts button:hover,.result .acts button:focus-visible{border-color:#ffffff99;background:#ffffff14;box-shadow:none;transform:none}
+.result .acts button:active{transform:scale(.98)}
+.result .acts .gold{grid-column:1/-1;border-color:#ffe3a6;background:#f6c463;color:#361e09;font-size:16px;line-height:24px}
+.result .acts .gold:hover,.result .acts .gold:focus-visible{border-color:#ffe3a6;background:#ffd98a}
+.result .acts>:last-child:nth-child(even){grid-column:1/-1}
+@media(max-width:480px){main[data-stage=form] .panel,.panel.result{padding:24px 16px}main[data-stage=form] .panel h2,.panel.result h2{margin-bottom:16px}main[data-stage=form] .close,.result .close{top:16px;right:8px}#write{gap:12px}#write .pair{grid-template-columns:1fr}#write textarea{height:88px}.result .acts{grid-template-columns:1fr}main[data-stage=home] #center{top:45%}}
+@media(prefers-reduced-motion:reduce){main[data-stage=form] .panel,.panel.result{animation-name:fade}#write button,#write button:hover,#write button:active,.result .acts button:active{transform:none}}
