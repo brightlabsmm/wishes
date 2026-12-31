@@ -69,6 +69,13 @@ main[data-stage=form] .close:hover,main[data-stage=form] .close:focus-visible,.r
 .result .acts .gold{grid-column:1/-1;border-color:#ffe3a6;background:#f6c463;color:#361e09;font-size:16px;line-height:24px}
 .result .acts .gold:hover,.result .acts .gold:focus-visible{border-color:#ffe3a6;background:#ffd98a}
 .result .acts>:last-child:nth-child(even){grid-column:1/-1}
+/* Reading one wish from the sky: same frame and buttons as the finished wish */
+.panel.read{animation-name:fade;animation-duration:.3s}
+.read .mini i{margin:0 auto 24px}
+.read #letter{margin:0;font:18px/1.8 Arial,Burma;color:#fff}
+.read #author{margin-top:8px;text-align:end;font:14px/24px Arial,Burma;color:#b9c0d2}
+.read #report{width:fit-content;min-height:44px;margin:16px auto 0;padding:0 12px;border:0;border-radius:8px;background:none;color:#b9c0d2;font:14px/20px Arial,Burma;text-decoration:underline;text-underline-offset:4px;box-shadow:none;transition:color .3s cubic-bezier(.22,1,.36,1)}
+.read #report:hover,.read #report:focus-visible{color:#fff;background:none;box-shadow:none;transform:none}
 @media(max-width:480px){main[data-stage=form] .panel,.panel.result{padding:24px 16px}main[data-stage=form] .panel h2,.panel.result h2{margin-bottom:16px}main[data-stage=form] .close,.result .close{top:16px;right:8px}#write{gap:12px}#write .pair{grid-template-columns:1fr}#write textarea{height:88px}.result .acts{grid-template-columns:1fr}main[data-stage=home] #center{top:45%}}
 @media(prefers-reduced-motion:reduce){main[data-stage=form] .panel,.panel.result{animation-name:fade}#write button,#write button:hover,#write button:active,.result .acts button:active{transform:none}}
 /* Wish sky: lanterns rise through the field without stopping; lanes and timing are set in show.js. */

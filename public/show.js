@@ -177,9 +177,11 @@ function updateSky(){
 }
 function readWish(i){
  const w=visible[i];setStage('done')
- panel('<div class="mini" style="--tint:'+colors[w.color]+'"><i></i></div><p id="letter" dir="auto"></p><small></small><div class="row"><button id="prev" aria-label="Previous">←</button><button class="gold" id="next">'+t('နောက်တစ်ခု','Next wish')+' →</button></div><button id="returnSky">'+t('မီးပုံးတွေ ပြန်ကြည့်မယ်','Back to lanterns')+'</button>'+(w.brand?'':'<button id="report">'+t('မသင့်တော်သောစာကို တိုင်ကြားမယ်','Report and hide')+'</button>'))
+ panel('<div class="mini" style="--tint:'+colors[w.color]+'"><i></i></div><div class="wish"><p id="letter" dir="auto"></p><small id="author"></small></div>'
+ +'<div class="acts"><button class="gold" id="next">'+t('နောက်တစ်ခု','Next wish')+' →</button><button id="prev">← '+t('အရင်တစ်ခု','Previous')+'</button><button id="returnSky">'+t('မီးပုံးတွေ ပြန်ကြည့်မယ်','Back to lanterns')+'</button></div>'
+ +(w.brand?'':'<button id="report">'+t('မသင့်တော်သောစာကို တိုင်ကြားမယ်','Report and hide')+'</button>'),'result read')
  $('letter').textContent=w.wish
- center.querySelector('small').textContent='— '+(w.brand?'The Day':t('အမည်မဖော်လိုသူ','Anonymous'))
+ $('author').textContent='— '+(w.brand?'The Day':t('အမည်မဖော်လိုသူ','Anonymous'))
  $('prev').onclick=()=>readWish((i+visible.length-1)%visible.length)
  $('next').onclick=()=>readWish((i+1)%visible.length)
  $('close').onclick=$('returnSky').onclick=()=>{page=Math.floor(i/capacity());sky(true)}
