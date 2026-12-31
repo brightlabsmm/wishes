@@ -21,7 +21,7 @@ const colors=['#ff922d','#fa4440','#ffecd0','#519afa','#ff88b1']
 const world=scene($('fx'),now,mid,colors,boom)
 function setStage(s){stage=app.dataset.stage=s;$('language').hidden=s!=='home';$('language').style.display=s==='home'?'flex':'none'}
 function locationView(){$('land').style.backgroundImage='url(/'+place+'.webp)'}
-let shared=[],page=0,visible=[],pending=[]
+let shared=[],first=0,visible=[],shown=new Set()
 function home(){
  history.replaceState(null,'',location.pathname)
  arrival=false;world.reset();setStage('home');locationView()
@@ -138,45 +138,51 @@ function collection(){
 }
 function sky(keep=false){
  setStage('sky');world.reset()
- pending=[];if(!keep){page=0;visible=collection()}
- center.innerHTML='<div class="skyhead"><h2>'+t('ဆုတောင်းကောင်းကင်','Wish sky')+'</h2><div>'+t('ဆုတောင်းစာဖတ်ဖို့ မီးပုံးလေးကို နှိပ်ပါ','Tap a lantern to read its wish')+'</div></div><div id="field"></div><div id="skybar"><button id="leave">'+t('ပြန်ထွက်မယ်','Back')+'</button><button id="join" class="gold">'+icon('lamp')+t('ဆုတောင်းမယ်','Make a wish')+'</button><button id="more"></button></div>'
+ if(!keep){first=0;visible=collection()}
+ center.innerHTML='<div class="skyhead"><h2>'+t('ဆုတောင်းကောင်းကင်','Wish sky')+'</h2><div>'+t('ဆုတောင်းစာဖတ်ဖို့ မီးပုံးလေးကို နှိပ်ပါ','Tap a lantern to read its wish')+'</div></div><div id="field"></div><div id="skybar"><button id="leave">'+t('ပြန်ထွက်မယ်','Back')+'</button><button id="join" class="gold">'+icon('lamp')+t('ဆုတောင်းမယ်','Make a wish')+'</button></div>'
  $('leave').onclick=home;$('join').onclick=()=>form()
 
- paintSky();updateSky();refresh()
+ paintSky();refresh()
 }
 // Who a wish in the sky is signed by: the writer's name when they gave one.
 function signer(w){return w.brand?'The Day':w.from||t('အမည်မဖော်လိုသူ','Anonymous')}
 function capacity(){return innerWidth<760?6:8}
+// Puts one wish on a lantern.
+function dress(b,w){
+ b.dataset.id=w.id;b.style.setProperty('--tint',colors[w.color]);shown.add(w.id)
+ b.querySelector('strong').textContent=w.wish
+ b.querySelector('small').textContent=signer(w)
+}
 function paintSky(){
  const field=$('field'),size=capacity()
  if(!field)return
- field.replaceChildren()
+ field.replaceChildren();shown=new Set()
  // Lanterns rise in lanes without stopping: each lane holds `per` lanterns spaced evenly along the climb.
  const per=innerHeight<=480?2:size===6?3:2,lanes=size/per
  field.style.setProperty('--rise',field.clientHeight+'px')
- if(page*size>=visible.length)page=0
  for(let j=0;j<Math.min(size,visible.length);j++){
- const i=(page*size+j)%visible.length,w=visible[i],b=document.createElement('button')
- const lane=j%lanes,k=Math.floor(j/lanes),speed=[26,31,24,29][lane%4]
- b.className='floating';b.style.setProperty('--tint',colors[w.color]);b.style.left=lane*100/lanes+'%';b.style.width=100/lanes+'%'
+ const b=document.createElement('button'),lane=j%lanes,k=Math.floor(j/lanes),speed=[26,31,24,29][lane%4]
+ b.className='floating';b.style.left=lane*100/lanes+'%';b.style.width=100/lanes+'%'
  // Neighbouring lanes start half a gap apart, and each lane climbs at its own speed.
  b.style.setProperty('--speed',speed+'s');b.style.setProperty('--delay',-speed*(k+lane%2*.5)/per+'s');b.style.setProperty('--sway',-j*1.77+'s')
  b.style.setProperty('--k',k);b.style.setProperty('--per',per)
  b.innerHTML='<i></i><span><strong dir="auto"></strong><small></small></span>'
- b.querySelector('strong').textContent=w.wish
- b.querySelector('small').textContent=signer(w)
- b.onclick=()=>readWish(i);field.append(b)
+ dress(b,visible[(first+j)%visible.length])
+ b.onclick=()=>readWish(Math.max(0,visible.findIndex(w=>w.id===b.dataset.id)))
+ // Each time a lantern leaves the top it comes back carrying a wish that is not on screen, so every wish gets its turn.
+ b.onanimationiteration=e=>{if(e.animationName==='ascend')swap(b)}
+ field.append(b)
  }
- $('more').textContent=visible.length>size?t('နောက်ထပ် →','More →'):t('တစ်ခုချင်း ဖတ်မယ်','Read all')
- $('more').onclick=visible.length<=size?()=>readWish(0):()=>{page=(page+1)%Math.ceil(visible.length/size);paintSky()}
 }
-function updateSky(){
- const list=collection()
- if(visible.map(x=>x.id).join()===list.map(x=>x.id).join()){if(pending.length){pending=[];paintSky()}return}
- if(page===0&&!$('field').querySelector('button:hover')&&!$('field').contains(document.activeElement)){visible=list;pending=[];paintSky();return}
- pending=list;$('more').textContent=t('အသစ်များ ↑','New ↑')
- $('more').onclick=()=>{visible=pending;pending=[];page=0;sky(true)}
+function swap(b){
+ const onScreen=new Set(Array.from($('field').children,x=>x.dataset.id)),waiting=visible.filter(w=>!onScreen.has(w.id))
+ if(!waiting.length)return
+ let w=waiting.find(w=>!shown.has(w.id))
+ if(!w){shown=new Set(onScreen);w=waiting[0]}
+ dress(b,w)
 }
+// New wishes join the list quietly and fly in on the next free lantern.
+function updateSky(){visible=collection()}
 function readWish(i){
  const w=visible[i];setStage('done')
  panel('<div class="mini" style="--tint:'+colors[w.color]+'"><i></i></div><div class="wish"><p id="letter" dir="auto"></p><small id="author"></small></div>'
@@ -186,7 +192,7 @@ function readWish(i){
  $('author').textContent='— '+signer(w)
  $('prev').onclick=()=>readWish((i+visible.length-1)%visible.length)
  $('next').onclick=()=>readWish((i+1)%visible.length)
- $('close').onclick=$('returnSky').onclick=()=>{page=Math.floor(i/capacity());sky(true)}
+ $('close').onclick=$('returnSky').onclick=()=>{first=i;sky(true)}
  if(!w.brand)$('report').onclick=async()=>{
  if(!confirm(t('ဒီစာကို အများမြင်ကွင်းမှ ဖယ်ရှားရန် တိုင်ကြားမလား။','Report this wish and remove it from the shared sky?')))return
  try{
