@@ -26,4 +26,4 @@ Open http://localhost:5173/ and use two tabs to try anonymous wish sharing. For 
 
 ## Hosting
 
-The app requires a Worker and D1 binding named DB. The included hosting manifest identifies the original Site. Use your own project identity for a separate deployment. No user records, credentials or installed dependencies are included. Anonymous public wishes are stored as plain text. Anyone with a gift link can read its contents. Before wide public use, review moderation and rate limiting.
+The site deploys on Vercel as a Next.js app (see vercel.json). Wishes are stored in Neon Postgres: set `DATABASE_URL` to the Neon connection string in the Vercel project's environment variables. app/api/sky/route.ts creates the `lights` table on first use, so there is no migration to run. The D1 files (db/, drizzle/, worker/) and the D1 steps under First run belong to the original Cloudflare setup and are no longer used by the wish API. No user records, credentials or installed dependencies are included. Anonymous public wishes are stored as plain text. Anyone with a gift link can read its contents. Before wide public use, review moderation and rate limiting.
