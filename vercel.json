@@ -17,6 +17,10 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
     },
     {
+      "source": "/(wish|wishes)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    },
+    {
       "source": "/(show|world)\\.js",
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     },

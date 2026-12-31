@@ -22,8 +22,12 @@ const world=scene($('fx'),now,mid,colors,boom)
 function setStage(s){stage=app.dataset.stage=s}
 function locationView(){$('land').style.backgroundImage='url(/'+place+'.webp)'}
 let shared=[],first=0,visible=[],shown=new Set()
+// Each screen has its own address: / is home, /wish the form and /wishes the wish sky.
+// While init() is choosing the screen from the address, the address is left alone.
+let routing=false
+function go(path){if(!routing&&(location.pathname!==path||location.hash))history[location.pathname===path?'replaceState':'pushState'](null,'',path)}
 function home(){
- history.replaceState(null,'',location.pathname)
+ go('/')
  arrival=false;world.reset();setStage('home');locationView()
  center.innerHTML='<div class="kicker">Happy New Year</div><div class="wrap"><div class="year">2027</div><span class="star" style="left:13%;top:4%">✦</span><span class="star" style="right:12%;bottom:10%">✦</span></div><h1>'+'ကောင်းကင်တစ်ခုတည်းအောက်မှာ အတူဆုတောင်းကြမယ်'+'</h1><div class="row actions"><button id="mine" class="gold">'+icon('lamp')+'ဆုတောင်းမယ်'+'</button></div>'
  center.insertAdjacentHTML('beforeend','<button id="explore">✦ '+'အားလုံးရဲ့ ဆုတောင်းတွေ ဖတ်မယ်'+' →</button>')
@@ -46,8 +50,10 @@ async function refresh(){
  try{
  const start=Date.now(),r=await fetch('/api/sky',{cache:'no-store'}),v=await r.json()
  offset=v.now-(start+Date.now())/2;count=v.total
+ const empty=!shared.length
  shared=v.wishes||[]
- if(stage==='sky')updateSky()
+ // A sky opened before any wish had loaded is redrawn once they arrive.
+ if(stage==='sky'){updateSky();if(empty&&shared.length)paintSky()}
  for(const e of v.events)if(!seen.has(e.id)){seen.add(e.id);if(e.id!==requestId||later)world.add(e.color)}
  if(seen.size>900)seen=new Set(v.events.map(e=>e.id))
  }catch{count=null}
@@ -56,6 +62,7 @@ async function refresh(){
 async function poll(){if(!document.hidden)await refresh();setTimeout(poll,3500+Math.random()*1000)}poll()
 function panel(html,kind=''){center.innerHTML='<section class="panel '+kind+'"><button class="close" aria-label="Close" id="close">×</button>'+html+'</section>';$('close').onclick=home}
 function form(to=''){
+ go('/wish')
  // Each lantern gets one of the five colours at random.
  later=false;color=Math.floor(Math.random()*colors.length);setStage('form')
  const optional=' placeholder="'+'မဖြည့်လည်းရပါတယ်'+'"'
@@ -90,7 +97,7 @@ async function release(){
  }catch{setStage('light');$('close').style.display='';$('tip').textContent='လိုင်းမကောင်းပါ။ ပြန်ကြိုးစားပါ။';$('go').disabled=false;return}
  refresh();center.innerHTML='';if(!later)world.fly();setTimeout(done,later?350:4700)
 }
-function link(){return location.origin+location.pathname+'#wish='+encodeURIComponent(JSON.stringify(data))}
+function link(){return location.origin+'/#wish='+encodeURIComponent(JSON.stringify(data))}
 function done(){
  world.reset();setStage('done')
  // One gold action per view: reply to a received wish, otherwise share the link to your own.
@@ -107,14 +114,20 @@ function done(){
 }
 function init(){
  try{
- if(!location.hash.startsWith('#wish='))return home()
+ if(stage==='wait')return
+ if(!location.hash.startsWith('#wish=')){
+  const path=location.pathname
+  routing=true
+  try{home();if(path==='/wishes')sky();else if(path==='/wish')form()}finally{routing=false}
+  return
+ }
  data=JSON.parse(decodeURIComponent(location.hash.slice(6)))
  if(![data.msg,data.from,data.to].every(s=>typeof s==='string'&&s.length<=200)||![0,1,2].includes(data.place)||!Number.isInteger(data.color)||!colors[data.color])throw Error()
  arrival=true;locationView();setStage('open');world.show(data.color);world.light()
  center.innerHTML='<div id="touch"><p id="tip">'+'သင့်အတွက် ဆုတောင်းမီးပုံးလေး ရောက်နေပါတယ်'+'</p><button class="gold" id="open">'+'ဖွင့်ကြည့်မယ်'+'</button></div>';$('open').onclick=done
  }catch{home()}
 }
-init();addEventListener('hashchange',init)
+init();addEventListener('hashchange',init);addEventListener('popstate',init)
 
 function collection(){
  const greetings=[
@@ -130,7 +143,7 @@ function collection(){
  return shared.concat(greetings.slice(0,Math.max(0,8-shared.length)))
 }
 function sky(keep=false){
- setStage('sky');world.reset()
+ go('/wishes');setStage('sky');world.reset()
  if(!keep){first=0;visible=collection()}
  center.innerHTML='<div class="skyhead"><h2>'+'ဆုတောင်းကောင်းကင်'+'</h2><div>'+'ဆုတောင်းစာဖတ်ဖို့ မီးပုံးလေးကို နှိပ်ပါ'+'</div></div><div id="field"></div><div id="skybar"><button id="leave">'+'ပြန်ထွက်မယ်'+'</button><button id="join" class="gold">'+icon('lamp')+'ဆုတောင်းမယ်'+'</button></div>'
  $('leave').onclick=home;$('join').onclick=()=>form()
