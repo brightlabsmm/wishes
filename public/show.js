@@ -20,7 +20,9 @@ const colors=['#ff922d','#fa4440','#ffecd0','#519afa','#ff88b1']
 const world=scene($('fx'),now,mid,colors)
 function setStage(s){stage=app.dataset.stage=s}
 function locationView(){$('land').style.backgroundImage='url(/'+place+'.webp)'}
-let shared=[],first=0,visible=[],shown=new Set()
+// pool: every wish received so far, by id. shown: wishes that have had their turn. held: wishes to put back on screen first.
+let shared=[],visible=[],shown=new Set(),held=[]
+const pool=new Map()
 // Each screen has its own address: / is home, /wish the form and /wishes the wish sky.
 // While init() is choosing the screen from the address, the address is left alone.
 let routing=false
@@ -50,7 +52,9 @@ async function refresh(){
  const start=Date.now(),r=await fetch('/api/sky',{cache:'no-store'}),v=await r.json()
  offset=v.now-(start+Date.now())/2;count=v.total
  const empty=!shared.length
- shared=v.wishes||[]
+ // Once there are more wishes than one reply carries, each reply brings a different mix, so they are collected.
+ for(const w of v.wishes||[])pool.set(w.id,w)
+ shared=[...pool.values()]
  // A sky opened before any wish had loaded is redrawn once they arrive.
  if(stage==='sky'){updateSky();if(empty&&shared.length)paintSky()}
  for(const e of v.events)if(!seen.has(e.id)){seen.add(e.id);if(e.id!==requestId||later)world.add(e.color)}
@@ -142,7 +146,9 @@ function collection(){
 }
 function sky(keep=false){
  go('/wishes');setStage('sky');world.reset()
- if(!keep){first=0;visible=collection()}
+ // Coming back from a letter or resizing keeps the same wishes; a fresh visit starts with your own wish, if you sent one.
+ if(keep)held=$('field')?onScreen():held
+ else{held=requestId?[requestId]:[];visible=collection()}
  center.innerHTML='<div class="skyhead"><h2>'+'ဆုတောင်းကောင်းကင်'+'</h2><div>'+'ဆုတောင်းစာဖတ်ဖို့ မီးပုံးလေးကို နှိပ်ပါ'+'</div></div><div id="field"></div><div id="skybar"><button id="leave">'+'ပြန်ထွက်မယ်'+'</button><button id="join" class="gold">'+icon('lamp')+'ဆုတောင်းမယ်'+'</button></div>'
  $('leave').onclick=home;$('join').onclick=()=>form()
 
@@ -227,7 +233,8 @@ function dress(b,w){
 function paintSky(){
  const field=$('field'),size=capacity()
  if(!field)return
- field.replaceChildren();shown=new Set()
+ field.replaceChildren()
+ const back=held.map(id=>visible.find(w=>w.id===id)).filter(Boolean)
  // Lanterns rise in lanes without stopping: each lane holds `per` lanterns spaced evenly along the climb.
  const per=innerHeight<=480?2:size===6?3:2,lanes=size/per
  field.style.setProperty('--rise',field.clientHeight+'px')
@@ -238,30 +245,39 @@ function paintSky(){
  b.style.setProperty('--speed',speed+'s');b.style.setProperty('--delay',-speed*(k+lane%2*.5)/per+'s');b.style.setProperty('--sway',-j*1.77+'s')
  b.style.setProperty('--k',k);b.style.setProperty('--per',per)
  b.innerHTML='<i></i><span><strong dir="auto"></strong><small></small></span>'
- dress(b,visible[(first+j)%visible.length])
+ dress(b,back[j]||pick())
  b.onclick=()=>readWish(Math.max(0,visible.findIndex(w=>w.id===b.dataset.id)))
- // Each time a lantern leaves the top it comes back carrying a wish that is not on screen, so every wish gets its turn.
+ // Each time a lantern leaves the top it comes back carrying another wish.
  b.onanimationiteration=e=>{if(e.animationName==='ascend')swap(b)}
  field.append(b)
  }
 }
-function swap(b){
- const onScreen=new Set(Array.from($('field').children,x=>x.dataset.id)),waiting=visible.filter(w=>!onScreen.has(w.id))
- if(!waiting.length)return
- let w=waiting.find(w=>!shown.has(w.id))
- if(!w){shown=new Set(onScreen);w=waiting[0]}
- dress(b,w)
+function onScreen(){return Array.from($('field').children,b=>b.dataset.id)}
+// A random wish that is not on screen. None comes round again until every wish has had its turn.
+function pick(){
+ const up=new Set(onScreen()),waiting=visible.filter(w=>!up.has(w.id))
+ let fresh=waiting.filter(w=>!shown.has(w.id))
+ if(!fresh.length){shown=new Set(up);fresh=waiting}
+ return fresh[Math.floor(Math.random()*fresh.length)]
 }
+function swap(b){const w=pick();if(w)dress(b,w)}
+// With reduced motion the lanterns stand still and never leave the top, so they change wishes in turn instead.
+let turn=0
+setInterval(()=>{
+ if(stage!=='sky'||document.hidden||!matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const all=$('field').children,b=all[turn++%all.length]
+ if(b&&!b.matches(':hover,:focus-visible'))swap(b)
+},3000)
 // New wishes join the list quietly and fly in on the next free lantern.
 function updateSky(){visible=collection()}
 function readWish(i){
- const w=visible[i];setStage('done')
+ const w=visible[i];held=[w.id,...onScreen().filter(id=>id!==w.id)];setStage('done')
  // A wish opens as a letter sliding out of a The Day envelope.
  panel('<div class="mail"><div class="flap"></div><div class="back"></div><article class="letter"><p id="dear" dir="auto"></p><p id="letter" dir="auto"></p><small id="author"></small></article><div class="front"><span class="brand">'+icon('lamp')+'The Day</span></div></div>'
  +'<button class="gold" id="returnSky">'+'မီးပုံးတွေ ပြန်ကြည့်မယ်'+'</button>','post')
  $('dear').textContent=w.to?w.to+' ♡':'';$('letter').textContent=w.wish
  $('author').textContent='— '+signer(w)
- $('close').onclick=$('returnSky').onclick=()=>{first=i;sky(true)}
+ $('close').onclick=$('returnSky').onclick=()=>sky(true)
 }
 addEventListener('resize',()=>{if(stage==='sky')sky(true)})
 // Started last: a direct visit to /wishes draws the sky at once, which needs everything above.

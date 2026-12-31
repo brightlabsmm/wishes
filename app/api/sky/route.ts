@@ -41,14 +41,16 @@ export async function GET() {
       sql`select count(*)::int as total from lights where at <= ${now}`,
       sql`select id, color, at from lights where at <= ${now} and at > ${now - 15000} order by at desc limit 80`,
       sql`select id, color, wish, recipient as "to", sender as "from" from lights where at <= ${now} and wish is not null and hidden = 0 order by at desc, seq desc limit 100`,
+      // The newest wishes alone would leave older ones out for good, so a random mix goes along with them.
+      sql`select id, color, wish, recipient as "to", sender as "from" from lights where at <= ${now} and wish is not null and hidden = 0 order by random() limit 100`,
     ]);
-    const [count, rows, shared] = results;
+    const [count, rows, newest, mix] = results;
     cache = {
       at: now,
       total: Number(count[0]?.total ?? 0),
       // bigint columns arrive as strings.
       events: rows.map((row) => ({ ...row, at: Number(row.at) })),
-      wishes: shared,
+      wishes: [...new Map([...newest, ...mix].map((row) => [row.id, row])).values()],
     };
   }
   return Response.json({ ...cache, now }, { headers: { "Cache-Control": "no-store" } });
