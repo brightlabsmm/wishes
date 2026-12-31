@@ -112,3 +112,5 @@ main[data-stage=form] .close:hover,main[data-stage=form] .close:focus-visible,.r
 /* No visible scrollbars anywhere; touch, wheel and keys still scroll */
 *{scrollbar-width:none!important}
 ::-webkit-scrollbar{display:none}
+/* The wish sky is scrolled by hand (see moveSky in show.js), so the browser must not take the drag */
+#field{touch-action:none}

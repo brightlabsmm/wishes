@@ -147,8 +147,51 @@ function sky(keep=false){
  center.innerHTML='<div class="skyhead"><h2>'+'ဆုတောင်းကောင်းကင်'+'</h2><div>'+'ဆုတောင်းစာဖတ်ဖို့ မီးပုံးလေးကို နှိပ်ပါ'+'</div></div><div id="field"></div><div id="skybar"><button id="leave">'+'ပြန်ထွက်မယ်'+'</button><button id="join" class="gold">'+icon('lamp')+'ဆုတောင်းမယ်'+'</button></div>'
  $('leave').onclick=home;$('join').onclick=()=>form()
 
+ // The sky scrolls without a scrollbar: dragging, the wheel and the arrow keys move every lantern along its climb.
+ const field=$('field');let y=null,dragged=false,last=0
+ field.onwheel=e=>{e.preventDefault();scrollSky(e.deltaMode?e.deltaY*32:e.deltaY)}
+ field.onpointerdown=e=>{y=e.clientY;dragged=false;last=0;owed=0}
+ field.onpointermove=e=>{
+  if(y===null)return
+  const d=y-e.clientY
+  if(!dragged){if(Math.abs(d)<8)return;dragged=true;try{field.setPointerCapture(e.pointerId)}catch{}}
+  y=e.clientY;last=d;moveSky(d)
+ }
+ // Letting go keeps the lanterns coasting a little in the direction of the drag.
+ field.onpointerup=field.onpointercancel=()=>{if(dragged&&y!==null)scrollSky(last*8);y=null}
+ // A drag that ends on a lantern must not open its wish.
+ field.addEventListener('click',e=>{if(dragged){dragged=false;e.stopPropagation();e.preventDefault()}},true)
  paintSky();refresh()
 }
+// Moves every lantern up by px (down when negative) by shifting where it is in its climb.
+function moveSky(px){
+ const field=$('field');if(!field)return
+ for(const b of field.children){
+  const a=b.getAnimations().find(a=>a.animationName==='ascend')
+  if(!a||a.currentTime==null)continue
+  const d=a.effect.getTiming().duration
+  let at=a.currentTime+px/(field.clientHeight+b.offsetHeight)*d
+  // The climb repeats, so a whole lap is added rather than going back past its start.
+  if(at<0)at+=Math.ceil(-at/d)*d
+  a.currentTime=at
+ }
+}
+// Wheel, keys and the end of a drag ease the movement in over a few frames.
+let owed=0,gliding=false
+function scrollSky(px){
+ owed+=px
+ if(gliding)return
+ gliding=true
+ requestAnimationFrame(function step(){
+  const s=Math.abs(owed)<1?owed:owed*.2
+  owed-=s;moveSky(s)
+  if(owed&&stage==='sky')requestAnimationFrame(step);else{owed=0;gliding=false}
+ })
+}
+addEventListener('keydown',e=>{
+ const px=stage==='sky'&&{ArrowDown:90,ArrowUp:-90,PageDown:420,PageUp:-420}[e.key]
+ if(px){e.preventDefault();scrollSky(px)}
+})
 // Who a wish in the sky is signed by: the writer's name when they gave one.
 function signer(w){return w.brand?'The Day':w.from||'အမည်မဖော်လိုသူ'}
 function capacity(){return innerWidth<760?6:8}
