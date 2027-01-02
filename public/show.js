@@ -20,8 +20,8 @@ const colors=['#ff922d','#fa4440','#ffecd0','#519afa','#ff88b1']
 const world=scene($('fx'),now,mid,colors)
 function setStage(s){stage=app.dataset.stage=s}
 function locationView(){$('land').style.backgroundImage='url(/'+place+'.webp)'}
-// pool: every wish received so far, by id. shown: wishes that have had their turn. held: wishes to put back on screen first.
-let shared=[],visible=[],shown=new Set(),held=[]
+// pool: every wish received so far, by id. visible: the sky's list, in a fixed order. start: where in that list the sky begins.
+let shared=[],visible=[],start=0
 const pool=new Map()
 // Each screen has its own address: / is home, /wish the form and /wishes the wish sky.
 // While init() is choosing the screen from the address, the address is left alone.
@@ -147,8 +147,8 @@ function collection(){
 function sky(keep=false){
  go('/wishes');setStage('sky');world.reset()
  // Coming back from a letter or resizing keeps the same wishes; a fresh visit starts with your own wish, if you sent one.
- if(keep)held=$('field')?onScreen():held
- else{held=requestId?[requestId]:[];visible=collection()}
+ if(keep){if($('field'))start=windowStart()}
+ else{visible=collection();start=Math.max(0,requestId?visible.findIndex(w=>w.id===requestId):0)}
  center.innerHTML='<div class="skyhead"><h2>'+'ဆုတောင်းကောင်းကင်'+'</h2><div>'+'ဆုတောင်းစာဖတ်ဖို့ မီးပုံးလေးကို နှိပ်ပါ'+'</div></div><div id="field"></div><div id="skybar"><button id="leave">'+'ပြန်ထွက်မယ်'+'</button><button id="join" class="gold">'+icon('lamp')+'ဆုတောင်းမယ်'+'</button></div>'
  $('leave').onclick=home;$('join').onclick=()=>form()
 
@@ -175,11 +175,11 @@ function moveSky(px){
   const a=b.getAnimations().find(a=>a.animationName==='ascend')
   if(!a||a.currentTime==null)continue
   const d=a.effect.getTiming().duration
-  let at=a.currentTime+px/(field.clientHeight+b.offsetHeight)*d
-  // The climb repeats, so a whole lap is added rather than going back past its start.
-  if(at<0)at+=Math.ceil(-at/d)*d
-  a.currentTime=at
+  // Going below zero is fine: every climb starts `laps` laps in (see paintSky), so it can be wound back.
+  a.currentTime+=px/(field.clientHeight+b.offsetHeight)*d
  }
+ // A lantern that crossed the top or bottom edge now carries the next or the previous wish.
+ for(const b of field.children)fill(b)
 }
 // Wheel, keys and the end of a drag ease the movement in over a few frames.
 let owed=0,gliding=false
@@ -214,7 +214,6 @@ const lanterns=[
  {body:'M30 4C50 4 56 22 50 40L41 71Q30 76 19 71L10 40C4 22 10 4 30 4Z',lines:'M12 44Q30 50 48 44M18 64Q30 68 42 64',rim:[30,72,10],logo:33},
  {body:'M30 8L37.6 27.5L58.5 28.7L42.4 42L47.6 62.3L30 51L12.4 62.3L17.6 42L1.5 28.7L22.4 27.5Z',lines:'M30 8V38M58.5 28.7L30 38M47.6 62.3L30 38M12.4 62.3L30 38M1.5 28.7L30 38',rim:[30,38,5],extra:'<path class="ink" d="M30 8V1"/>'}
 ]
-let design=0
 function lantern(n){
  const l=lanterns[n%lanterns.length],[x,y,r]=l.rim
  return '<svg class="lamp" viewBox="0 0 60 84" aria-hidden="true"><defs><radialGradient id="lampGlow" cx=".5" cy="1" r=".9"><stop offset="0" stop-color="#fffbe0"/><stop offset=".3" stop-color="#ffc85e" stop-opacity=".8"/><stop offset=".85" stop-color="#ffc85e" stop-opacity="0"/></radialGradient><linearGradient id="lampShade" x2="0" y2="1"><stop offset="0" stop-color="#3a1206" stop-opacity=".34"/><stop offset=".45" stop-color="#3a1206" stop-opacity="0"/></linearGradient></defs>'
@@ -222,56 +221,72 @@ function lantern(n){
  +'<ellipse class="rim" cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+Math.max(2.5,r*.3)+'"/>'
  +(l.logo?'<g class="mark"><path transform="translate(23.5 '+(l.logo-21)+') scale(.54)" d="'+paths.lamp+'"/><text x="30" y="'+(l.logo+5)+'" text-anchor="middle" textLength="35" lengthAdjust="spacingAndGlyphs">The Day</text></g>':'')+'</svg>'
 }
-// Puts one wish on a lantern.
-function dress(b,w){
- b.dataset.id=w.id;b.style.setProperty('--tint',colors[w.color]);shown.add(w.id)
- // Every lantern that enters takes the next of the ten designs, so the ones on screen differ.
- b.firstElementChild.outerHTML=lantern(design++)
+// Puts one wish on a lantern. Its place in the order (seq) also picks which of the ten designs it wears,
+// so a wish looks the same when it is scrolled back to.
+function dress(b,w,seq){
+ b.dataset.id=w.id;b.dataset.seq=seq;b.style.setProperty('--tint',colors[w.color])
+ b.firstElementChild.outerHTML=lantern(mod(seq,lanterns.length))
  b.querySelector('strong').textContent=w.wish
  b.querySelector('small').textContent=signer(w)
+}
+// The sky is one endless list in a fixed order. Each lantern has a rank (its turn within a lap), and every lap of
+// its climb moves it `lamps` places along the list. So scrolling back brings the same wishes back, and the list
+// starts again only after its last wish. laps: the head start every climb gets, so it can also be wound backwards.
+const laps=10000,mod=(n,m)=>((n%m)+m)%m
+let lamps=0
+// A lantern's place in the order, counted from where this sky started.
+function spot(b){
+ const a=b.getAnimations().find(a=>a.animationName==='ascend'),lap=a?a.effect.getComputedTiming().currentIteration:null
+ return ((lap??laps)-laps)*lamps+ +b.dataset.rank
+}
+function fill(b,force){
+ const seq=spot(b)
+ if(force||b.dataset.seq!==String(seq))dress(b,visible[mod(seq+start,visible.length)],seq)
+}
+// The list position of the lantern that entered first, so a redrawn sky shows the same wishes.
+function windowStart(){
+ const all=[...($('field')?.children||[])]
+ return all.length?mod(Math.min(...all.map(spot))+start,visible.length):start
 }
 function paintSky(){
  const field=$('field'),size=capacity()
  if(!field)return
  field.replaceChildren()
- const back=held.map(id=>visible.find(w=>w.id===id)).filter(Boolean)
  // Lanterns rise in lanes without stopping: each lane holds `per` lanterns spaced evenly along the climb.
- const per=innerHeight<=480?2:size===6?3:2,lanes=size/per
+ // All climb at one speed, which keeps them in order; each lane starts a different fraction of a gap along.
+ const per=innerHeight<=480?2:size===6?3:2,lanes=size/per,speed=28
+ const phase=j=>(Math.floor(j/lanes)+[0,.5,.25,.75][j%lanes%4])/per+.01
  field.style.setProperty('--rise',field.clientHeight+'px')
- for(let j=0;j<Math.min(size,visible.length);j++){
- const b=document.createElement('button'),lane=j%lanes,k=Math.floor(j/lanes),speed=[26,31,24,29][lane%4]
+ lamps=Math.min(size,visible.length)
+ // The lantern furthest along its climb entered first, so it carries the earliest wish.
+ const order=Array.from({length:lamps},(_,j)=>j).sort((a,b)=>phase(b)-phase(a))
+ for(let j=0;j<lamps;j++){
+ const b=document.createElement('button'),lane=j%lanes
  b.className='floating';b.style.left=lane*100/lanes+'%';b.style.width=100/lanes+'%'
- // Neighbouring lanes start half a gap apart, and each lane climbs at its own speed.
- b.style.setProperty('--speed',speed+'s');b.style.setProperty('--delay',-speed*(k+lane%2*.5)/per+'s');b.style.setProperty('--sway',-j*1.77+'s')
- b.style.setProperty('--k',k);b.style.setProperty('--per',per)
+ b.dataset.rank=order.indexOf(j)
+ b.style.setProperty('--speed',speed+'s');b.style.setProperty('--delay',-(laps+phase(j))*speed+'s');b.style.setProperty('--sway',-j*1.77+'s')
  b.innerHTML='<i></i><span><strong dir="auto"></strong><small></small></span>'
- dress(b,back[j]||pick())
  b.onclick=()=>readWish(Math.max(0,visible.findIndex(w=>w.id===b.dataset.id)))
- // Each time a lantern leaves the top it comes back carrying another wish.
- b.onanimationiteration=e=>{if(e.animationName==='ascend')swap(b)}
+ // Each time a lantern leaves the top it comes back carrying the next wish in the list.
+ b.onanimationiteration=e=>{if(e.animationName==='ascend')fill(b)}
  field.append(b)
  }
+ for(const b of field.children)fill(b,true)
 }
-function onScreen(){return Array.from($('field').children,b=>b.dataset.id)}
-// A random wish that is not on screen. None comes round again until every wish has had its turn.
-function pick(){
- const up=new Set(onScreen()),waiting=visible.filter(w=>!up.has(w.id))
- let fresh=waiting.filter(w=>!shown.has(w.id))
- if(!fresh.length){shown=new Set(up);fresh=waiting}
- return fresh[Math.floor(Math.random()*fresh.length)]
-}
-function swap(b){const w=pick();if(w)dress(b,w)}
-// With reduced motion the lanterns stand still and never leave the top, so they change wishes in turn instead.
-let turn=0
+// With reduced motion the lanterns stand still, so the sky turns to the next set of wishes by itself.
 setInterval(()=>{
- if(stage!=='sky'||document.hidden||!matchMedia('(prefers-reduced-motion: reduce)').matches)return
- const all=$('field').children,b=all[turn++%all.length]
- if(b&&!b.matches(':hover,:focus-visible'))swap(b)
-},3000)
-// New wishes join the list quietly and fly in on the next free lantern.
-function updateSky(){visible=collection()}
+ const field=$('field')
+ if(stage!=='sky'||!field||document.hidden||!matchMedia('(prefers-reduced-motion: reduce)').matches||field.querySelector(':hover,:focus-visible'))return
+ start+=lamps;for(const b of field.children)fill(b,true)
+},12000)
+// New wishes join the end of the list. The list is re-anchored on a lantern in view, so the order carries on unbroken.
+function updateSky(){
+ const b=$('field')?.firstElementChild,next=collection()
+ if(b&&b.dataset.seq){const i=next.findIndex(w=>w.id===b.dataset.id);if(i>=0)start=i-+b.dataset.seq}
+ visible=next
+}
 function readWish(i){
- const w=visible[i];held=[w.id,...onScreen().filter(id=>id!==w.id)];setStage('done')
+ const w=visible[i];start=windowStart();setStage('done')
  // A wish opens as a letter sliding out of a The Day envelope.
  panel('<div class="mail"><div class="flap"></div><div class="back"></div><article class="letter"><p id="dear" dir="auto"></p><p id="letter" dir="auto"></p><small id="author"></small></article><div class="front"><span class="brand">'+icon('lamp')+'The Day</span></div></div>'
  +'<button class="gold" id="returnSky">'+'မီးပုံးတွေ ပြန်ကြည့်မယ်'+'</button>','post')

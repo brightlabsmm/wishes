@@ -96,7 +96,7 @@ main[data-stage=form] .close:hover,main[data-stage=form] .close:focus-visible,.r
 #field .floating small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes ascend{from{translate:0 var(--rise)}to{translate:0 -100%}}
 @keyframes sway{from{transform:translateX(-8px) rotate(-1.5deg)}to{transform:translateX(8px) rotate(1.5deg)}}
-@media(prefers-reduced-motion:reduce){#field{-webkit-mask-image:none;mask-image:none}#field .floating{animation:none;top:calc((var(--k) + .15)*100%/var(--per))}}
+@media(prefers-reduced-motion:reduce){#field{-webkit-mask-image:none;mask-image:none}#field .floating{animation:ascend var(--speed) linear var(--delay) infinite paused}}
 /* Sky lanterns: ten drawn shapes tinted by the wish colour; five carry The Day mark */
 .floating .lamp{display:block;flex:none;align-self:center;width:clamp(48px,8.5vh,92px);height:auto;aspect-ratio:5/7;overflow:visible;transform:rotate(5deg);filter:drop-shadow(0 0 10px color-mix(in srgb,var(--tint) 62%,transparent))}
 .floating:nth-child(even) .lamp{transform:rotate(-6deg) scale(.92)}
