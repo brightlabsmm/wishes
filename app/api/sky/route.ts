@@ -65,6 +65,9 @@ function name(value: unknown): string | null | undefined {
   return value.trim() || null;
 }
 
+// New wishes stopped when 2 January 2027 began in Myanmar. Hiding a wish (report) still works.
+const closes = Date.parse("2027-01-02T00:00:00+06:30");
+
 export async function POST(req: Request) {
   if (req.headers.get("content-type") !== "application/json" || Number(req.headers.get("content-length")) > 6000) return bad();
   const body: Body = (await req.json().catch(() => null)) ?? {};
@@ -76,6 +79,7 @@ export async function POST(req: Request) {
     cache = undefined;
     return Response.json({ ok: true });
   }
+  if (Date.now() >= closes) return Response.json({ error: "closed" }, { status: 403 });
   if (typeof color !== "number" || !Number.isInteger(color) || color < 0 || color > 4 || typeof later !== "boolean") return bad();
   if (wish !== undefined && (typeof wish !== "string" || !wish.trim() || wish.length > 600)) return bad();
   const recipient = name(to);

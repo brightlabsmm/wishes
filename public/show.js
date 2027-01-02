@@ -64,7 +64,17 @@ async function refresh(){
 }
 async function poll(){if(!document.hidden)await refresh();setTimeout(poll,3500+Math.random()*1000)}poll()
 function panel(html,kind=''){center.innerHTML='<section class="panel '+kind+'"><button class="close" aria-label="Close" id="close">×</button>'+html+'</section>';$('close').onclick=home}
+// Wishing closed when 2 January 2027 began (Myanmar time). From then on the wish buttons show a notice instead of
+// the form; the sky stays open for reading. The API refuses new wishes from the same moment.
+const closes=Date.parse('2027-01-02T00:00:00+06:30')
+function ended(){
+ go('/');world.reset();setStage('done')
+ panel('<h2>'+'ဆုတောင်းချိန် ပြီးဆုံးပါပြီ'+'</h2><div class="wish"><p id="words" dir="auto"></p></div><div class="acts"><button class="gold" id="together">'+'အားလုံးရဲ့ ဆုတောင်းတွေ ဖတ်မယ်'+'</button></div>','result')
+ $('words').textContent='၂၀၂၇ နှစ်သစ်အတွက် ဆုတောင်းလွှတ်တင်ချိန် ကုန်ဆုံးသွားပါပြီ။ အားလုံးရဲ့ ဆုတောင်းတွေကိုတော့ ဆက်လက်ဖတ်ရှုနိုင်ပါတယ်။'
+ $('together').onclick=()=>sky()
+}
 function form(to=''){
+ if(now()>=closes)return ended()
  go('/wish')
  // Each lantern gets one of the five colours at random.
  later=false;color=Math.floor(Math.random()*colors.length);setStage('form')
