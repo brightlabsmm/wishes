@@ -175,7 +175,7 @@ function moveSky(px){
   const a=b.getAnimations().find(a=>a.animationName==='ascend')
   if(!a||a.currentTime==null)continue
   const d=a.effect.getTiming().duration
-  // Going below zero is fine: every climb starts `laps` laps in (see paintSky), so it can be wound back.
+  // Every climb starts `laps` laps in (see paintSky), so there is room to wind it back.
   a.currentTime+=px/(field.clientHeight+b.offsetHeight)*d
  }
  // A lantern that crossed the top or bottom edge now carries the next or the previous wish.
@@ -264,13 +264,15 @@ function paintSky(){
  const b=document.createElement('button'),lane=j%lanes
  b.className='floating';b.style.left=lane*100/lanes+'%';b.style.width=100/lanes+'%'
  b.dataset.rank=order.indexOf(j)
- b.style.setProperty('--speed',speed+'s');b.style.setProperty('--delay',-(laps+phase(j))*speed+'s');b.style.setProperty('--sway',-j*1.77+'s')
+ b.style.setProperty('--speed',speed+'s');b.style.setProperty('--delay',-phase(j)*speed+'s');b.style.setProperty('--sway',-j*1.77+'s')
  b.innerHTML='<i></i><span><strong dir="auto"></strong><small></small></span>'
  b.onclick=()=>readWish(Math.max(0,visible.findIndex(w=>w.id===b.dataset.id)))
  // Each time a lantern leaves the top it comes back carrying the next wish in the list.
  b.onanimationiteration=e=>{if(e.animationName==='ascend')fill(b)}
  field.append(b)
  }
+ // The head start: a climb cannot be wound back past its own beginning, so each one begins `laps` laps in.
+ for(const b of field.children){const a=b.getAnimations().find(a=>a.animationName==='ascend');if(a)a.currentTime=laps*speed*1000}
  for(const b of field.children)fill(b,true)
 }
 // With reduced motion the lanterns stand still, so the sky turns to the next set of wishes by itself.
